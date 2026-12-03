@@ -1,0 +1,90 @@
+---
+// Decorative hero background: a targeting reticle with a radar sweep.
+// Original artwork, drawn in code. Colours and motion live in global.css
+// (classes `scope-*`), so the CSP stays style-src 'self' and the animation
+// is switched off for visitors who prefer reduced motion.
+---
+
+<svg
+  class="scope"
+  viewBox="0 0 600 600"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient
+      id="scope-sweep-fill"
+      gradientUnits="userSpaceOnUse"
+      x1="300"
+      y1="30"
+      x2="473.6"
+      y2="93.2"
+    >
+      <stop offset="0" class="scope-stop" stop-opacity="0"></stop>
+      <stop offset="1" class="scope-stop" stop-opacity="0.4"></stop>
+    </linearGradient>
+  </defs>
+
+  <!-- Rotating outer tick ring -->
+  <g class="scope-spin">
+    <circle cx="300" cy="300" r="286" class="scope-ticks" fill="none" stroke-dasharray="2 9.94"
+    ></circle>
+  </g>
+  <circle cx="300" cy="300" r="270" class="scope-ring" fill="none"></circle>
+
+  <!-- Counter-rotating dashed ring -->
+  <g class="scope-spin-rev">
+    <circle cx="300" cy="300" r="230" class="scope-ring-strong" fill="none" stroke-dasharray="10 14"
+    ></circle>
+  </g>
+
+  <circle cx="300" cy="300" r="170" class="scope-ring" fill="none"></circle>
+  <circle cx="300" cy="300" r="90" class="scope-ring" fill="none"></circle>
+
+  <!-- Radar sweep -->
+  <g class="scope-sweep">
+    <path d="M300 300 L300 30 A270 270 0 0 1 473.6 93.2 Z" fill="url(#scope-sweep-fill)"></path>
+    <line x1="300" y1="300" x2="473.6" y2="93.2" class="scope-lead"></line>
+  </g>
+
+  <!-- Expanding ping rings -->
+  <circle cx="300" cy="300" r="150" class="scope-ping scope-ping-1" fill="none"></circle>
+  <circle cx="300" cy="300" r="150" class="scope-ping scope-ping-2" fill="none"></circle>
+  <circle cx="300" cy="300" r="150" class="scope-ping scope-ping-3" fill="none"></circle>
+
+  <!-- Reticle: crosshair with a gap at the centre, drifting slightly -->
+  <g class="scope-drift">
+    <g class="scope-cross">
+      <line x1="12" y1="300" x2="252" y2="300"></line>
+      <line x1="348" y1="300" x2="588" y2="300"></line>
+      <line x1="300" y1="12" x2="300" y2="252"></line>
+      <line x1="300" y1="348" x2="300" y2="588"></line>
+    </g>
+    <g class="scope-dots">
+      <circle cx="230" cy="300" r="2.5"></circle>
+      <circle cx="160" cy="300" r="2.5"></circle>
+      <circle cx="370" cy="300" r="2.5"></circle>
+      <circle cx="440" cy="300" r="2.5"></circle>
+      <circle cx="300" cy="230" r="2.5"></circle>
+      <circle cx="300" cy="160" r="2.5"></circle>
+      <circle cx="300" cy="370" r="2.5"></circle>
+      <circle cx="300" cy="440" r="2.5"></circle>
+    </g>
+    <circle cx="300" cy="300" r="5" class="scope-centre"></circle>
+  </g>
+
+  <!-- Lock-on brackets (pulse in and out) -->
+  <g class="scope-lock" fill="none">
+    <path d="M246 272 V246 H272"></path>
+    <path d="M354 272 V246 H328"></path>
+    <path d="M246 328 V354 H272"></path>
+    <path d="M354 328 V354 H328"></path>
+  </g>
+
+  <!-- Detected points (generic blips, no data) -->
+  <circle cx="412" cy="196" r="4" class="scope-blip scope-blip-1"></circle>
+  <circle cx="186" cy="384" r="4" class="scope-blip scope-blip-2"></circle>
+  <circle cx="352" cy="452" r="4" class="scope-blip scope-blip-3"></circle>
+  <circle cx="470" cy="360" r="4" class="scope-blip scope-blip-4"></circle>
+</svg>
