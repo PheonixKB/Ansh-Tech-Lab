@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
+import TargetScope from '../components/TargetScope.astro';
 import { withBase } from '../utils/url';
 import { solutions } from '../data/solutions';
 
@@ -38,7 +39,8 @@ const pipeline = [
   description="Intelligence platforms and forensic tools for law enforcement and corporate security teams."
 >
   <!-- 1. Hero -->
-  <section class="section hero-glow pb-12 pt-16 md:pt-24">
+  <section class="section hero-glow hero-scope-bg pb-12 pt-16 md:pt-24">
+    <TargetScope />
     <div class="container-site">
       <p data-ix="eyebrow" class="eyebrow">Digital forensics, OSINT and cyber-intelligence</p>
       <h1 class="mb-6 max-w-5xl">From complex digital data to actionable legal evidence</h1>

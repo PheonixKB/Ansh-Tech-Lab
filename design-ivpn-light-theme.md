@@ -55,3 +55,23 @@ Body 0.9375rem / 1.8, weight 400. Headings bold, `-0.02em` tracking: h1 `clamp(2
 **Run** (built site, Google Chrome, 23 Nov 2026): `astro build`, `astro check` (0 errors, 0 warnings), Prettier on `src/`; axe-core on Home, Solutions and About with reduced motion: no violations (with motion on, axe reports contrast hits that are most likely mid-fade, not isolated); no console errors at 1280px and 390px; Home screenshot reviewed at desktop.
 
 **Not run:** Lighthouse, repo Playwright suite, keyboard walkthrough, CSP build, 768px, screenshots of other pages.
+
+## 8. Home hero background: animated target scope (3 Dec 2026)
+
+Requested from a stock-footage thumbnail of a green target reticle. That image is licensed, watermarked stock, so it is **not used**. The hero instead has an original drawing made in code: `src/components/TargetScope.astro` (inline SVG, `aria-hidden`).
+
+| Part                                | Motion (CSS, `global.css`, classes `scope-*`)                 |
+| ----------------------------------- | ------------------------------------------------------------- |
+| Outer tick ring                     | Rotates, 120s, clockwise                                      |
+| Dashed ring                         | Rotates, 90s, counter-clockwise                               |
+| Radar sweep wedge with leading line | Rotates, 6s                                                   |
+| Three ping rings                    | Expand and fade, 4.5s, staggered                              |
+| Crosshair and range dots            | Drifts a few pixels, 9s alternate                             |
+| Lock-on brackets                    | Pulse in and out, 2.4s                                        |
+| Four blips                          | Fade in and out, staggered. Generic points; no data or labels |
+
+- Colours use tokens only (`accent`, `accent-dim`, `line-strong`, `text`). Behind it is a faint 48px grid, masked so it fades out.
+- Placement: centred behind the text on mobile at 35% opacity; right side from `md` at 80%. Text sits above it. It is on the Home hero only (`.hero-scope-bg`).
+- Only `transform` and `opacity` animate. All animation is inside `@media (prefers-reduced-motion: no-preference)`, so reduced-motion visitors see a still drawing.
+- No inline styles or scripts, so the CSP (`style-src 'self'`) is unaffected.
+- Checked: build, `astro check`, Prettier, Playwright suite (30 passed, includes axe with reduced motion and console/CSP errors), screenshots at 1280 and 390px. Not checked: Lighthouse, Safari and Firefox, low-end device performance.
