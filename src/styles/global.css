@@ -155,6 +155,53 @@
     background: var(--color-accent-20);
   }
 
+  .form-control {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    padding-inline: 0.75rem;
+    padding-block: 0.625rem;
+    color: var(--color-text);
+  }
+  .form-control-wrap {
+    position: relative;
+  }
+  .form-control-wrap > .form-control {
+    padding-right: 3.25rem;
+  }
+  .form-clear {
+    position: absolute;
+    top: 50%;
+    right: 1px;
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .form-clear:hover {
+    color: var(--color-accent-text);
+  }
+  .form-control-wrap-textarea .form-clear {
+    top: 1px;
+    transform: none;
+  }
+  .form-clear[hidden] {
+    display: none;
+  }
+  .form-control:focus-visible {
+    border-color: var(--color-accent-text);
+  }
+
   /* "Cards" are plain text blocks under a short blue rule, like the IVPN feature lists */
   .card {
     position: relative;
@@ -199,5 +246,200 @@
 
   [data-step].is-lit::before {
     background: var(--color-accent);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Home hero background: faint grid + animated targeting reticle.
+   Decorative only. Motion is added only when the visitor has not asked
+   for reduced motion; otherwise the reticle is a still drawing.
+   ------------------------------------------------------------------ */
+.hero-scope-bg {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-scope-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.6;
+  -webkit-mask-image: radial-gradient(
+    ellipse 70% 80% at 75% 45%,
+    #000 20%,
+    transparent 75%
+  );
+  mask-image: radial-gradient(
+    ellipse 70% 80% at 75% 45%,
+    #000 20%,
+    transparent 75%
+  );
+}
+.hero-scope-bg > .scope {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 560px;
+  max-width: none;
+  left: 50%;
+  top: 1rem;
+  translate: -50% 0;
+  opacity: 0.35;
+}
+@media (min-width: 768px) {
+  .hero-scope-bg > .scope {
+    width: 620px;
+    left: auto;
+    right: -120px;
+    top: 50%;
+    translate: 0 -50%;
+    opacity: 0.8;
+  }
+}
+@media (min-width: 1280px) {
+  .hero-scope-bg > .scope {
+    right: 2%;
+  }
+}
+
+.scope .scope-ticks {
+  stroke: var(--color-line-strong);
+  stroke-width: 8;
+}
+.scope .scope-ring {
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+}
+.scope .scope-ring-strong {
+  stroke: var(--color-accent-dim);
+  stroke-width: 1.5;
+}
+.scope .scope-stop {
+  stop-color: var(--color-accent);
+}
+.scope .scope-lead {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+.scope .scope-ping {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+.scope .scope-cross line {
+  stroke: var(--color-text);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.scope .scope-dots circle {
+  fill: var(--color-text);
+  opacity: 0.45;
+}
+.scope .scope-centre {
+  fill: var(--color-accent);
+}
+.scope .scope-lock path {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+.scope .scope-blip {
+  fill: var(--color-accent);
+}
+
+/* Everything rotates or scales about the middle of the drawing */
+.scope .scope-spin,
+.scope .scope-spin-rev,
+.scope .scope-sweep,
+.scope .scope-lock,
+.scope .scope-ping {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scope .scope-spin {
+    animation: scope-rotate 120s linear infinite;
+  }
+  .scope .scope-spin-rev {
+    animation: scope-rotate 90s linear infinite reverse;
+  }
+  .scope .scope-sweep {
+    animation: scope-rotate 6s linear infinite;
+  }
+  .scope .scope-ping {
+    animation: scope-ping 4.5s ease-out infinite;
+  }
+  .scope .scope-ping-2 {
+    animation-delay: 1.5s;
+  }
+  .scope .scope-ping-3 {
+    animation-delay: 3s;
+  }
+  .scope .scope-drift {
+    animation: scope-drift 9s ease-in-out infinite alternate;
+  }
+  .scope .scope-lock {
+    animation: scope-lock 2.4s ease-in-out infinite;
+  }
+  .scope .scope-blip {
+    animation: scope-blip 3.2s ease-in-out infinite;
+  }
+  .scope .scope-blip-2 {
+    animation-delay: 0.8s;
+  }
+  .scope .scope-blip-3 {
+    animation-delay: 1.6s;
+  }
+  .scope .scope-blip-4 {
+    animation-delay: 2.4s;
+  }
+}
+
+@keyframes scope-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes scope-ping {
+  0% {
+    transform: scale(0.1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+@keyframes scope-drift {
+  from {
+    transform: translate(-5px, 4px);
+  }
+  to {
+    transform: translate(5px, -4px);
+  }
+}
+@keyframes scope-lock {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.55;
+  }
+}
+@keyframes scope-blip {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
   }
 }

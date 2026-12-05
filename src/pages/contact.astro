@@ -1,18 +1,20 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { site } from '../data/site';
+import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
 
-const title = 'Contact / Request a Demo';
-const description = 'Get in touch with Ansh Tech Labs';
+const title = "Contact / Request a Demo";
+const description = "Get in touch with Ansh Tech Labs";
 ---
 
 <Layout title={title} description={description}>
   <section class="section hero-glow pb-12 pt-16 md:pt-24">
     <div class="container-site">
-      <p data-ix="eyebrow" class="eyebrow">Contact</p>
+      <p data-ix="eyebrow" class="eyebrow">
+        Contact
+      </p>
       <h1 class="mb-6">Request a Demo</h1>
       <p data-ix="lead" class="max-w-2xl text-lg text-muted">
-        Ready to bring clarity to your investigation? Fill out the form below and our team will be in touch shortly.
+        Ready to bring clarity to your investigation? Fill out the form below.
       </p>
     </div>
   </section>
@@ -21,17 +23,155 @@ const description = 'Get in touch with Ansh Tech Labs';
     <div class="container-site">
       <div data-ix="large" class="card">
         <p class="mb-8 text-muted">
-          <strong class="font-medium text-text">Note:</strong> The contact form is currently disabled. Until a form provider is approved by the admins, please use the contact details below.
+          <strong class="font-medium text-text">Note:</strong> You can fill out
+          this form, but submissions are not sent or stored until a form
+          provider is approved.
         </p>
-        <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <!-- Submission stays disabled until an admin approves a provider. -->
+        <form
+          class="mt-6 grid grid-cols-1 items-end gap-6 md:grid-cols-2"
+          novalidate
+        >
           <div>
-            <h2 class="mb-3 text-2xl">Email</h2>
-            <p class="text-muted">{site.contact.email}</p>
+            <label class="mb-2 block text-sm font-medium text-text" for="name">
+              Full Name
+            </label>
+            <div class="form-control-wrap">
+              <input
+                class="form-control"
+                id="name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+              />
+              <button
+                class="form-clear"
+                type="button"
+                data-clear-for="name"
+                aria-label="Clear Full Name"
+                hidden
+              >
+                X
+              </button>
+            </div>
           </div>
           <div>
-            <h2 class="mb-3 text-2xl">Location</h2>
-            <p class="text-muted">Gandhinagar, Gujarat, India</p>
+            <label class="mb-2 block text-sm font-medium text-text" for="email">
+              Email
+            </label>
+            <div class="form-control-wrap">
+              <input
+                class="form-control"
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+              />
+              <button
+                class="form-clear"
+                type="button"
+                data-clear-for="email"
+                aria-label="Clear Email"
+                hidden
+              >
+                X
+              </button>
+            </div>
           </div>
+          <div>
+            <label
+              class="mb-2 block text-sm font-medium text-text"
+              for="organization"
+            >
+              Organization
+            </label>
+            <div class="form-control-wrap">
+              <input
+                class="form-control"
+                id="organization"
+                name="organization"
+                type="text"
+                autocomplete="organization"
+                required
+              />
+              <button
+                class="form-clear"
+                type="button"
+                data-clear-for="organization"
+                aria-label="Clear Organization"
+                hidden
+              >
+                X
+              </button>
+            </div>
+          </div>
+          <div>
+            <label
+              class="mb-2 block text-sm font-medium text-text"
+              for="subject"
+            >
+              Subject
+            </label>
+            <div class="form-control-wrap">
+              <input
+                class="form-control"
+                id="subject"
+                name="subject"
+                type="text"
+                required
+              />
+              <button
+                class="form-clear"
+                type="button"
+                data-clear-for="subject"
+                aria-label="Clear Subject"
+                hidden
+              >
+                X
+              </button>
+            </div>
+          </div>
+          <div class="md:col-span-2">
+            <label
+              class="mb-2 block text-sm font-medium text-text"
+              for="message"
+            >
+              Message
+            </label>
+            <div class="form-control-wrap form-control-wrap-textarea">
+              <textarea
+                class="form-control min-h-32 resize-y"
+                id="message"
+                name="message"
+                rows="4"
+                required
+              ></textarea>
+              <button
+                class="form-clear"
+                type="button"
+                data-clear-for="message"
+                aria-label="Clear Message"
+                hidden
+              >
+                X
+              </button>
+            </div>
+          </div>
+          <div class="md:col-span-2">
+            <button
+              class="btn btn-primary w-full font-medium disabled:cursor-not-allowed disabled:opacity-50"
+              disabled
+            >
+              Request a Demo
+            </button>
+          </div>
+        </form>
+        <div class="mt-6 pt-6 border-t border-border-line text-sm text-muted">
+          <p>Contact details:</p>
+          <p class="font-medium text-text">{site.contact.email}</p>
+          <p>Gandhinagar, Gujarat, India</p>
         </div>
       </div>
     </div>
