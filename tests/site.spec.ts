@@ -74,6 +74,35 @@ test("mobile menu opens and closes with Escape", async ({ page }) => {
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
+test("contact form fields accept input and can be cleared", async ({
+  page,
+}) => {
+  await page.goto("/contact/");
+  await page.locator("#name").fill("Test User");
+  await page.locator("#email").fill("test@example.com");
+  await page.locator("#organization").fill("Example Org");
+  await page.locator("#subject").fill("Demo request");
+  await page.locator("#message").fill("Interested in a tailored demo.");
+
+  await expect(page.locator("#name")).toHaveValue("Test User");
+  await expect(page.locator("#email")).toHaveValue("test@example.com");
+  await expect(
+    page.getByRole("button", { name: "Request a Demo" }),
+  ).toBeDisabled();
+
+  const clearName = page.getByRole("button", { name: "Clear Full Name" });
+  await expect(clearName).toBeVisible();
+  await clearName.click();
+  await expect(page.locator("#name")).toHaveValue("");
+  await expect(clearName).toBeHidden();
+
+  const clearMessage = page.getByRole("button", { name: "Clear Message" });
+  await expect(clearMessage).toBeVisible();
+  await clearMessage.click();
+  await expect(page.locator("#message")).toHaveValue("");
+  await expect(clearMessage).toBeHidden();
+});
+
 test("reduced motion leaves all content visible", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
