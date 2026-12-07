@@ -59,6 +59,37 @@ Follow the folder structure in `design.md` section 2.3. Key points:
 - Copy tone: plain and precise, no buzzwords, no hacker clichés. Three pillars: Collect, Correlate, Analyze/Report.
 - Hex colours in the design are estimates from screenshots. If a Figma file is available, sample from it. The current palette is sampled from the ivpn.net screenshot (`design-ivpn-light-theme.md`). Use `muted` rather than `faint` on the grey CTA band, dark `on-accent` text on the blue fill (white fails), and `accent-text` for blue text.
 
+### 4.1 Per-page DESIGN.md files (new — Dec 2026)
+
+A new source-of-truth system: one `DESIGN.md` per page type, stored under `src/design/`. Each file contains YAML front matter with `{token}` references to the global palette and 8 canonical markdown sections (Overview, Colors, Typography, Layout, Components, Do's and Don'ts) with page-specific copy, layout, and component specifications.
+
+```
+src/design/
+  home/DESIGN.md          → Home page hero + showcase + footer
+  solutions/DESIGN.md     → Solutions overview filter bar + responsive grid
+  about/DESIGN.md         → About page hero + about-blocks + CTA
+  contact/DESIGN.md       → Contact page hero + demo-form + footer
+  privacy/DESIGN.md       → Privacy policy placeholder page
+  404/DESIGN.md           → 404 error page with CTA
+```
+
+**How it works:**
+- The **global** `design.md` at repo root remains the single source of truth for all design tokens (colors, typography, rounded corners, spacing).
+- Each per-page `DESIGN.md` references tokens via `{colors.x}` / `{rounded.x}` / `{spacing.x}` so the palette stays single-source.
+- Page components (`src/pages/*.astro`) should import their page's DESIGN.md data and apply classes from token references rather than hardcoding copy or Tailwind classes.
+- Lint validation: `npx -y @google/design.md lint src/design/<page>/DESIGN.md` → EXIT 0 catches broken token references.
+- Build impact: `npm run build` → 10 pages; no component code changes needed when copy/layout updates — edit the single DESIGN.md file for that page.
+
+**Each file section order (Google DESIGN.md spec):**
+1. Overview
+2. Colors
+3. Typography
+4. Layout
+5. Components
+6. Do's and Don'ts
+
+See the individual `src/design/*/DESIGN.md` files for page-specific content.
+
 ## 5. How to work
 
 1. Read the relevant spec section. Say which section you are implementing.
