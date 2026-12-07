@@ -1,6 +1,6 @@
 # Ansh Tech Labs Website: Security Plan
 
-_Draft: 17 October 2026. Companion to [`idea.md`](./idea.md), [`design.md`](./design.md) and [`tech-stack.md`](./tech-stack.md)._
+_Draft: 17 October 2026. Security review updated 5 December 2026. Companion to [`idea.md`](./idea.md), [`design.md`](./design.md) and [`tech-stack.md`](./tech-stack.md)._
 
 This document records the security decisions made for the website, the rules developers follow, and the items that still need an owner. Nothing in it is a guarantee. It is a plan to review with the company admins before coding starts.
 
@@ -8,16 +8,16 @@ This document records the security decisions made for the website, the rules dev
 
 ## 1. Decisions log
 
-| #   | Topic                                | Decision                                                                                                                                                                                                                                                    | Status                                                     |
-| --- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 1   | Hosting and security headers         | Host on **GitHub Pages**. **Accept its limits and use meta tags** (CSP, referrer policy) instead of HTTP headers                                                                                                                                            | **Decided**                                                |
-| 2   | Repository ownership                 | The repo **belongs to Ansh Tech Labs Pvt. Ltd.** Admins: **Harsh Panchal** ([harshp2035](https://github.com/harshp2035)) and **Jay Makwana** ([Jay04Makwana](https://github.com/Jay04Makwana)). The website is company property. The developer is an intern | **Decided**                                                |
-| 3   | What we never publish                | Real case data, client or agency names, active deployments; operational details that help adversaries; sanitized demo data only; screenshots and PDFs stripped of metadata; a named person approves content                                                 | **Decided** (approver's name still needed, see section 12) |
-| 4   | Contact form and data handling       | Submissions are emailed to **jay@anshtechlabs.com** and **hp@anshtechlabs.com**. Provider, retention and privacy policy still to be decided                                                                                                                 | **Partly decided** (section 7)                             |
-| 5   | Domain, DNS and email authentication | Proposed in section 9                                                                                                                                                                                                                                       | Needs admin approval                                       |
-| 6   | GitHub account and branch rules      | Proposed in section 5                                                                                                                                                                                                                                       | Needs admin approval                                       |
-| 7   | Supply chain rules                   | Proposed in section 8                                                                                                                                                                                                                                       | Needs admin approval                                       |
-| 8   | `security.txt` and incident plan     | Proposed in sections 11 and 13                                                                                                                                                                                                                              | Needs admin approval                                       |
+| #   | Topic                                | Decision                                                                                                                                                                                                    | Status                                                     |
+| --- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 1   | Hosting and security headers         | Host on **GitHub Pages**. **Accept its limits and use meta tags** (CSP, referrer policy) instead of HTTP headers                                                                                            | **Decided**                                                |
+| 2   | Repository ownership                 | The repo belongs to Ansh Tech Labs Pvt. Ltd. Company admins manage access and approve changes; personal names and account identifiers are not duplicated in this public plan                                | **Decided**                                                |
+| 3   | What we never publish                | Real case data, client or agency names, active deployments; operational details that help adversaries; sanitized demo data only; screenshots and PDFs stripped of metadata; a named person approves content | **Decided** (approver's name still needed, see section 12) |
+| 4   | Contact form and data handling       | Recipient details must stay out of the repository. Provider, recipient configuration, retention and privacy policy require admin approval                                                                   | **Not connected** (section 7)                              |
+| 5   | Domain, DNS and email authentication | Proposed in section 9                                                                                                                                                                                       | Needs admin approval                                       |
+| 6   | GitHub account and branch rules      | Proposed in section 5                                                                                                                                                                                       | Needs admin approval                                       |
+| 7   | Supply chain rules                   | Proposed in section 8                                                                                                                                                                                       | Needs admin approval                                       |
+| 8   | `security.txt` and incident plan     | Proposed in sections 11 and 13                                                                                                                                                                              | Needs admin approval                                       |
 
 ---
 
@@ -115,7 +115,7 @@ Move the same Astro project to Cloudflare Pages or Netlify (which support real h
 ### 5.1 Ownership
 
 - The repository lives under the **company's GitHub organization** (not a personal account). _Organization and repository names: to be filled in by the admins._
-- Admins: **Harsh Panchal** (`harshp2035`) and **Jay Makwana** (`Jay04Makwana`). Two admins avoids a single point of failure.
+- Company admins approve changes and manage repository access. Their names and account identifiers are not duplicated in this public security plan.
 - The intern developer is a **contributor with Write access, not Admin**. They work on branches and open pull requests. An admin merges.
 - **Free GitHub Pages needs a public repository.** Treat everything in it, including history, as public forever.
 
@@ -132,14 +132,7 @@ Move the same Astro project to Cloudflare Pages or Netlify (which support real h
 | Pages: Enforce HTTPS                                            | **On** after the certificate is issued                                                                                         |
 | Member list review                                              | Quarterly, and when anyone leaves (including the end of the internship)                                                        |
 
-`.github/CODEOWNERS`:
-
-```
-# Every file needs approval from a company admin
-*  @harshp2035 @Jay04Makwana
-```
-
-(For this to enforce review, turn on "Require review from Code Owners" in the branch rule.)
+The actual approved admin account handles belong in `.github/CODEOWNERS`, not in this document. Turn on "Require review from Code Owners" in the branch rule.
 
 ### 5.3 Developer account hygiene
 
@@ -215,35 +208,30 @@ Images and PDFs often carry hidden data: GPS coordinates, camera model, author n
 
 ### 6.6 Partner logos: a rule conflict to resolve
 
-The current site shows partner logos (including NFSU and INTERPOL). Rule 2 above says "no agency names". Decide explicitly whether **named partners** are allowed as an exception. Proposed answer: **yes, only with written permission and the approver's sign-off, listed as "partners and contributors", never as customers or deployments.** Until decided, the partner strip stays out of production.
+Design materials refer to partner logos. Rule 2 above prohibits unapproved agency names. Confirm whether any partner logos appear in the built site and whether **named partners** are allowed as an exception. Until written permission and approver sign-off are recorded, keep the partner strip out of production.
 
 ---
 
 ## 7. Contact form and data handling (Decision 4)
 
-**Status: recipients decided; provider, retention and privacy text still open.** The form was skipped earlier. The company has now named who receives submissions, so the form is back in scope. Build the form UI and its states, but **do not connect submission to any provider until the admins approve the provider and the privacy text** (open items 5 and 8).
+**Status: disconnected.** Build the form UI and its states, but **do not connect submission to any provider until admins approve the provider, recipients and privacy text** (open items 5 and 8).
 
-### 7.1 Recipients (decided)
+### 7.1 Recipient configuration
 
-Submissions are emailed to:
+Recipient addresses are intentionally not recorded in this repository. Configure approved recipients only in a company-owned provider account after approval.
 
-- `jay@anshtechlabs.com`
-- `hp@anshtechlabs.com`
-
-Rules for handling these addresses:
-
-1. **Keep them out of the repo.** This repository is public. Configure the recipients in the **form provider's dashboard**, never in code, HTML, config files or workflow files. Two staff addresses in public code invite spam and phishing aimed at those people, and if they belong to the repository admins, their inboxes are exactly the accounts an attacker wants. **Do not paste these addresses into any file that is committed to the website repo, including copies of this document.**
-2. **Consider one shared alias instead (recommended, admins to decide).** Create a role address such as `contact@anshtechlabs.com` at the company's mail host that forwards to both mailboxes, and give the provider only the alias. Recipients can then change without touching the form setup, nobody's personal mailbox is exposed to the provider, and a departure does not break delivery.
-3. **Check that the provider can send to two recipients on the plan chosen.** Not verified here.
-4. **Treat every submission as untrusted.** Anyone can write anything. Do not open links or attachments from submissions casually, and verify who someone is before sharing anything. Because the site serves law-enforcement buyers, expect attempts to impersonate an agency.
-5. **Deliverability:** emails come from the provider's sending domain. After setup, confirm they reach **both** inboxes and not spam, and add the sender to an allow list. Set Reply-To to the visitor's email so replying works.
-6. **Retention:** submissions will sit in two inboxes and in the provider's logs. Agree how long they are kept and who may access them.
+1. **Keep recipient addresses out of the repo.** Do not put them in code, HTML, configuration, docs, workflow files or commit messages.
+2. **Prefer a shared role alias.** Admins should decide whether a company-managed alias is appropriate before configuring recipients.
+3. **Check provider capability.** Confirm the approved plan supports the intended recipient setup.
+4. **Treat every submission as untrusted.** Anyone can write anything. Do not open links or attachments from submissions casually, and verify who someone is before sharing anything.
+5. **Deliverability:** after setup, confirm messages reach every approved recipient and do not land in spam. Set Reply-To to the visitor's email if the provider supports it.
+6. **Retention:** agree how long submissions are kept and who may access them, including provider logs.
 
 ### 7.2 Behavior until the provider is approved
 
 - The form UI and its states are built, but **submit is disabled** (or shows "coming soon").
-- **Nothing is posted anywhere.** The CSP keeps `form-action 'none'` and `connect-src 'self'` (section 3.2).
-- Do not show the two recipient addresses on the page. If a public email is needed, use a role address such as `contact@` (open item 5).
+- **Nothing is posted or persisted.** Field values remain in the page only; the form has no submission handler, storage code or provider connection. The CSP keeps `form-action 'none'` and `connect-src 'self'` (section 3.2).
+- Do not show recipient addresses on the page. If a public email is needed, admins must approve a role address first (open item 5).
 
 ### 7.3 Still to decide
 
@@ -258,7 +246,7 @@ Rules for handling these addresses:
 - [ ] Provider approved by the admins and the account owned by the company
 - [ ] Recipients configured in the provider's dashboard, none in the repo
 - [ ] CSP changed from the no-form values to allow only the provider's endpoint, nothing else
-- [ ] Test submission arrives in **both** inboxes and not in spam
+- [ ] Test submission arrives for every approved recipient and not in spam
 - [ ] Spam test (honeypot and rate limits behave)
 - [ ] Privacy page published and linked from the form
 - [ ] Retention rule written down
@@ -322,29 +310,29 @@ These keep the strict CSP valid and the code safe:
 A short file that tells researchers how to report a problem. Place it at `public/.well-known/security.txt` (and add an empty `public/.nojekyll` so dot-folders are never dropped by the host. Confirm after deploy that `https://anshtechlabs.com/.well-known/security.txt` loads).
 
 ```
-Contact: mailto:TBD@anshtechlabs.com
-Expires: 2027-10-17T00:00:00.000Z
+Contact: [replace with an admin-approved, monitored mailto: or HTTPS contact]
+Expires: 2027-11-23T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://anshtechlabs.com/.well-known/security.txt
 ```
 
-The contact address is **to be provided by the admins**. It must be monitored. Update `Expires` at least yearly, and put a calendar reminder on it.
+The checked-in `public/.well-known/security.txt` still uses a placeholder contact. It is not a usable reporting channel and must be replaced with a monitored admin-approved contact before launch. Update `Expires` at least yearly, and put a calendar reminder on it.
 
 ---
 
 ## 12. Open items for the admins
 
-| #   | Question                                                                                                                                                | Owner  |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | **Who is the named content approver**, and who covers when they are away?                                                                               | Admins |
-| 2   | GitHub **organization and repository names**; confirm the repo sits under the company organization                                                      | Admins |
-| 3   | Approve the proposed branch protection, CODEOWNERS, 2FA and secret-scanning settings (section 5.2)                                                      | Admins |
-| 4   | Partner logos: allowed as an exception to "no agency names"? Written permission on file? (section 6.6)                                                  | Admins |
-| 5   | Contact page: show any public email? Prefer a role address such as `contact@` over the two recipient addresses (section 7)                              | Admins |
-| 6   | Who owns the domain registrar account and DNS? Are the section 9 controls in place?                                                                     | Admins |
-| 7   | Email for `security.txt`, and who monitors it                                                                                                           | Admins |
-| 8   | Who decides the **form provider** and approves the privacy policy? One shared alias or two direct addresses? Who owns the provider account? (section 7) | Admins |
-| 9   | Does anyone on the team need Write access besides the intern? Who reviews access when the internship ends?                                              | Admins |
+| #   | Question                                                                                                                                                     | Owner  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 1   | **Who is the named content approver**, and who covers when they are away?                                                                                    | Admins |
+| 2   | GitHub **organization and repository names**; confirm the repo sits under the company organization                                                           | Admins |
+| 3   | Approve the proposed branch protection, CODEOWNERS, 2FA and secret-scanning settings (section 5.2)                                                           | Admins |
+| 4   | Partner logos: allowed as an exception to "no agency names"? Written permission on file? (section 6.6)                                                       | Admins |
+| 5   | Contact page: show any public email? Prefer a role address such as `contact@` over the two recipient addresses (section 7)                                   | Admins |
+| 6   | Who owns the domain registrar account and DNS? Are the section 9 controls in place?                                                                          | Admins |
+| 7   | Email for `security.txt`, and who monitors it                                                                                                                | Admins |
+| 8   | Who decides the **form provider**, recipient configuration and privacy policy? Is a shared alias appropriate, and who owns the provider account? (section 7) | Admins |
+| 9   | Does anyone on the team need Write access besides the intern? Who reviews access when the internship ends?                                                   | Admins |
 
 ---
 
@@ -409,7 +397,10 @@ Contacts (to be filled in): admin phone numbers, registrar support, GitHub organ
 
 ## 16. What has and has not been verified
 
-- **From browser standards (general knowledge, not re-checked here):** which CSP directives work in a meta tag, and that `frame-ancestors`, `report-uri` and `sandbox` do not.
-- **Not verified:** Astro's current CSP option name, how Astro 7 inlines scripts and styles in your build, whether GitHub Pages sends HSTS, which branch-protection and secret-scanning features are available on the company's GitHub plan, and whether the ExifTool and qpdf commands behave as written.
-- **Nothing has been built or tested yet.** Treat the CSP and commands as a starting point to verify in the real project.
+- **Review date:** 5 December 2026.
+- **Passed:** `npm run build`; `npm run check`; Playwright (31 tests). Built HTML inspection across 10 pages found a CSP on every page, `script-src 'self'`, `form-action 'none'`, no inline script tags and no inline style attributes. Source inspection found no inline event handlers, `eval`, `new Function`, `innerHTML`, `set:html`, form fetch handler or browser storage use. No external script, font or embed origins were found; fonts are self-hosted.
+- **ZAP scan triage:** the supplied 88-alert session targeted Astro's development server (`localhost:4321`), not the production build. Its unsafe CSP directives, Vite/Astro source comments and timestamp finding are development-server findings. The contact form had no explicit method, allowing browser-default GET semantics; it now declares POST while submission remains disabled and CSP `form-action 'none'` stays in force. The session's missing `X-Content-Type-Options` and anti-clickjacking header findings cannot be fixed with meta tags on GitHub Pages; eliminating them requires an admin-approved hosting change (section 3.1).
+- **Dependency audit: action required:** `npm audit --audit-level=moderate` reported two moderate advisories affecting installed Astro 7.4.0 and fast-uri 3.1.8. `npm audit fix --dry-run` indicates compatible fixes are available, but would update many lockfile entries; the lockfile has not been changed. Review and apply the updates before release, then rerun the audit and tests.
+- **Contact form:** inputs are editable and clear controls run locally; the submit button remains disabled. No provider connection or persistence was found. The security contact in `public/.well-known/security.txt` remains a placeholder and must be supplied by an admin before launch.
+- **Not verified:** live HTTP response headers/TLS, GitHub Pages HSTS behavior, DNS and account settings, branch protection and secret-scanning settings, and production network requests on the deployed domain. The ExifTool and qpdf commands have not been tested.
 - This plan is not legal advice. Privacy and data-protection obligations should be confirmed with counsel before any form or analytics are added.
