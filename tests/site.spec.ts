@@ -103,6 +103,46 @@ test("contact form fields accept input and can be cleared", async ({
   await expect(clearMessage).toBeHidden();
 });
 
+test("home page follows the seven-section landing structure", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const order = await page
+    .locator("main [data-section]")
+    .evaluateAll((els) => els.map((e) => e.getAttribute("data-section")));
+  expect(order).toEqual([
+    "hero",
+    "social-proof",
+    "problem",
+    "solution",
+    "how-it-works",
+    "faq",
+    "cta",
+  ]);
+  // Three steps in "How it works", one problem point per solution, four solution cards
+  await expect(
+    page.locator("[data-section='how-it-works'] [data-step]"),
+  ).toHaveCount(3);
+  await expect(page.locator("[data-section='problem'] li")).toHaveCount(4);
+  await expect(page.locator("[data-section='solution'] article")).toHaveCount(
+    4,
+  );
+});
+
+test("home FAQ opens and closes from the keyboard", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  const first = page.locator("[data-section='faq'] details").first();
+  await expect(first).not.toHaveAttribute("open", "");
+  await first.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(first).toHaveAttribute("open", "");
+  await page.keyboard.press("Enter");
+  await expect(first).not.toHaveAttribute("open", "");
+  await ctx.close();
+});
+
 test("reduced motion leaves all content visible", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();

@@ -1,0 +1,26 @@
+---
+// Section 1 of 7: Hero. States the end result the visitor wants, with one clear action.
+import TargetScope from "../TargetScope.astro";
+import { withBase } from "../../utils/url";
+import { hero } from "../../data/home";
+---
+
+<section
+  data-section="hero"
+  class="section hero-glow hero-scope-bg pb-12 pt-16 md:pt-24"
+>
+  <TargetScope />
+  <div class="container-site">
+    <p data-ix="eyebrow" class="eyebrow">{hero.eyebrow}</p>
+    <h1 class="mb-6 max-w-5xl">{hero.title}</h1>
+    <p data-ix="lead" class="mb-10 max-w-2xl text-lg text-muted">{hero.lead}</p>
+    <div data-ix="small" class="flex flex-col gap-4 sm:flex-row">
+      <a href={withBase(hero.primary.href)} class="btn btn-primary">
+        {hero.primary.label}
+      </a>
+      <a href={withBase(hero.secondary.href)} class="btn btn-secondary">
+        {hero.secondary.label}
+      </a>
+    </div>
+  </div>
+</section>

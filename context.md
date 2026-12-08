@@ -79,6 +79,7 @@ src/
   data/              # Single source of truth
     site.ts          # Site metadata, nav, contact details
     solutions.ts     # All 4 products (populated)
+    home.ts          # Home copy, one export per section
   layouts/           # Page layouts
     Layout.astro     # <head>, SEO, nav, footer, scripts
   pages/             # Astro pages (routes)
@@ -103,6 +104,9 @@ src/
     CTABand.astro
     ProductHero.astro
     DemoForm.astro
+    home/            # Home sections, in page order
+      HomeHero.astro  SocialProof.astro  Problem.astro  SolutionValue.astro
+      HowItWorks.astro  Faq.astro  FinalCta.astro
 scripts/
   animations.ts      # GSAP setup
 astro.config.mjs     # Vite + Tailwind + sitemap integration
@@ -118,5 +122,7 @@ package.json         # Dependencies and scripts
 - Domain registrar and DNS configuration
 - `security.txt` contact address
 - Public repo vs private hosting decision
+
+**Home page order:** Hero, Social proof, Problem, Solution/value, How it works, FAQs, CTA (`src/pages/index.astro`; spec in `design.md` 7.1).
 
 **Current focus:** Version 1 launch â€” home page, solutions overview, 4 product pages, about, contact (form disabled), privacy, 404.

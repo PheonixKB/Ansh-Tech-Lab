@@ -1,0 +1,27 @@
+---
+// Section 3 of 7: Problem statement. Shows the visitor what they are dealing with.
+// The four points come from each solution's `challenge.title` in solutions.ts.
+import { problem } from "../../data/home";
+---
+
+<section data-section="problem" class="section">
+  <div class="container-site">
+    <p data-ix="eyebrow" class="eyebrow">{problem.eyebrow}</p>
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <h2 class="mb-4 max-w-xl">{problem.title}</h2>
+        <p data-ix="lead" class="max-w-xl text-muted">{problem.lead}</p>
+      </div>
+      <ul class="flex flex-col gap-6">
+        {
+          problem.points.map((point) => (
+            <li data-ix="large" class="card">
+              <p class="mb-1 text-sm text-accent-text">{point.label}</p>
+              <p class="font-bold text-heading">{point.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

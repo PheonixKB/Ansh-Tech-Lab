@@ -1,0 +1,22 @@
+---
+// Section 6 of 7: FAQs. Native <details>/<summary>: keyboard accessible, no JavaScript,
+// nothing inline, so the CSP is unaffected. Answers come only from approved docs.
+import { faqs } from "../../data/home";
+---
+
+<section id="faq" data-section="faq" class="section bg-alt scroll-mt-20">
+  <div class="container-site">
+    <p data-ix="eyebrow" class="eyebrow">{faqs.eyebrow}</p>
+    <h2 class="mb-12 max-w-3xl">{faqs.title}</h2>
+    <div data-ix="large" class="max-w-3xl">
+      {
+        faqs.items.map((item) => (
+          <details class="faq-item">
+            <summary class="faq-question">{item.q}</summary>
+            <p class="faq-answer text-muted">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
