@@ -10,8 +10,8 @@ const linkClass = (href: string) =>
   isActive(href) ? 'text-accent-text' : 'text-muted hover:text-text';
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
-  <div class="container-site">
+<header class="sticky top-0 z-40 border-b border-line bg-surface/90 font-heading backdrop-blur">
+  <div class="container-site mx-0 max-w-none">
     <nav
       data-nav
       aria-label="Main"
@@ -35,8 +35,13 @@ const linkClass = (href: string) =>
             </li>
           ))}
           <li>
-            <a href={withBase('/contact/')} class="btn btn-primary">Request a Demo</a>
-          </li>
+                      <a
+                        href={withBase('/contact/')}
+                        class="btn btn-primary bg-accent text-on-accent"
+                      >
+                        Request a Demo
+                      </a>
+                    </li>
         </ul>
 
         <button
@@ -67,7 +72,12 @@ const linkClass = (href: string) =>
             </li>
           ))}
           <li class="pt-2">
-            <a href={withBase('/contact/')} class="btn btn-primary w-full">Request a Demo</a>
+            <a
+              href={withBase('/contact/')}
+              class="btn btn-primary bg-accent-text/80 w-full"
+            >
+              Request a Demo
+            </a>
           </li>
         </ul>
       </div>

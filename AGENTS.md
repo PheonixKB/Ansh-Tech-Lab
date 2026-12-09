@@ -31,7 +31,7 @@ Do not invent requirements. When files disagree, the order is: `security.md` > `
 
 ## 3. Stack and commands
 
-Astro 7 (static output), Tailwind CSS 4 via `@tailwindcss/vite`, TypeScript (strict), GSAP + ScrollTrigger, Fontsource (JetBrains Mono), `@astrojs/sitemap`, Prettier (Astro + Tailwind plugins), `@astrojs/check`, Playwright + axe-core. Node 24 (Astro 7.4 needs >= 22.22.0). Hosted on GitHub Pages with the `anshtechlabs.com` custom domain (`public/CNAME`, no `base`).
+Astro 7 (static output), Tailwind CSS 4 via `@tailwindcss/vite`, TypeScript (strict), GSAP + ScrollTrigger, Fontsource (JetBrains Mono for body text and Chakra Petch for the home-page H1), `@astrojs/sitemap`, Prettier (Astro + Tailwind plugins), `@astrojs/check`, Playwright + axe-core. Node 24 (Astro 7.4 needs >= 22.22.0). Hosted on GitHub Pages with the `anshtechlabs.com` custom domain (`public/CNAME`, no `base`).
 
 Check exact versions against `tech-stack.md` and the registry before installing. The versions there were checked on 17 Oct 2026.
 
