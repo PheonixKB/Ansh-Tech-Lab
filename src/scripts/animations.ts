@@ -43,10 +43,77 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
 
   // 2. Sections on scroll
   const splits: SplitText[] = [];
+  const hero = document.querySelector<HTMLElement>("[data-section='hero']");
+  const socialProof = document.querySelector<HTMLElement>(
+    "[data-section='social-proof'][data-scroll-reveal='up']",
+  );
+
+  if (hero && socialProof) {
+    const pageColor = getComputedStyle(document.documentElement)
+      .getPropertyValue("--color-page")
+      .trim();
+    const alternateColor = getComputedStyle(document.documentElement)
+      .getPropertyValue("--color-alt")
+      .trim();
+
+    gsap.fromTo(
+      hero,
+      { backgroundColor: pageColor },
+      {
+        backgroundColor: alternateColor,
+        ease: "none",
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      },
+    );
+
+    gsap.to(hero.querySelectorAll<HTMLElement>("[data-hero-fade]"), {
+      autoAlpha: 0,
+      ease: "none",
+      scrollTrigger: {
+        trigger: hero,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      },
+    });
+
+    const revealTargets = gsap.utils.toArray<HTMLElement>(
+      socialProof.querySelectorAll(
+        "[data-ix='eyebrow'], h2, [data-ix='large']",
+      ),
+    );
+
+    gsap.fromTo(
+      revealTargets,
+      { autoAlpha: 0, y: 40 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 1,
+        stagger: 0.12,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: socialProof,
+          start: "top 88%",
+          end: "top 45%",
+          scrub: true,
+        },
+      },
+    );
+  }
 
   gsap.utils
     .toArray<HTMLElement>(".section, .footer-section")
     .forEach((section) => {
+      if (section.matches("[data-scroll-reveal], [data-section='hero']"))
+        return;
+
       const eyebrows = pick(section, "[data-ix='eyebrow']");
       const headings = pick(
         section,

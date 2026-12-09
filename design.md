@@ -126,7 +126,7 @@ Static marketing site for Ansh Tech Labs, built with Astro + Tailwind CSS + GSAP
 
 ## Typography
 
-JetBrains Mono Variable for body text, labels and standard headings; Chakra Petch Regular for all home-page content and the navigation bar. Both are self-hosted through Fontsource. Weight and size carry hierarchy. Tight letter-spacing on display sizes; default tracking on body. Home display H1: `clamp(2rem, 4.5vw, 3.25rem)`, weight 400, tracking `-0.02em`. Standard H1: JetBrains Mono Variable, weight 700. Section (H2): `clamp(1.5rem, 3vw, 2rem)`, weight 700. Body: 0.9375rem / 1.8, weight 400, `text-muted`, max width ~65ch. Eyebrow / label: 0.8125rem, weight 500, sentence case, `text-accent-text`. Tag: 0.75rem minimum, weight 400, grey `alt` fill, no border, square.
+JetBrains Mono Variable for body text, labels and standard headings; Chakra Petch Regular for all home-page content and the navigation bar. Both are self-hosted through Fontsource. Weight and size carry hierarchy. Tight letter-spacing on display sizes; default tracking on body. Home hero display headline: `clamp(2rem, 4.5vw, 3.25rem)`, weight 400, tracking `-0.02em`. The specialist-experience section contains the home page's sole semantic H1, centered at its top. Standard H1: JetBrains Mono Variable, weight 700. Section (H2): `clamp(1.5rem, 3vw, 2rem)`, weight 700. Body: 0.9375rem / 1.8, weight 400, `text-muted`, max width ~65ch. Eyebrow / label: 0.8125rem, weight 500, sentence case, `text-accent-text`. Tag: 0.75rem minimum, weight 400, grey `alt` fill, no border, square.
 
 ## Layout
 
@@ -134,8 +134,12 @@ JetBrains Mono Variable for body text, labels and standard headings; Chakra Petc
 - Section spacing: `py-16 md:py-20`. Alternate `bg-page` and `bg-alt` bands. Hero is plain white.
 - Home sections: each fills at least the viewport height below the sticky navigation; content remains centered vertically and sections can grow if their content needs more room. The hero keeps its own title, promise, and bottom-anchored actions layout.
 - Home scroll motion: fade the hero text while scrolling away, blend its background into the following `bg-alt` section, and reveal that section's content upward. Use scroll-scrubbed transforms and opacity; disable motion for reduced-motion preferences.
+- Carry the local hero reticle into Social Proof, Problem, Solution / Value, and How It Works. Enlarge it to 1050px maximum and center it on the section corners in order: bottom-right, top-right, top-left, bottom-right. Keep it decorative behind content, clip it to each section, and reduce its size and opacity on mobile.
+- The specialist-experience section keeps its eyebrow at the top-left, places its centered H1 slightly above the midpoint between the eyebrow and the note tops, and centers the three notes vertically within the band.
+- The challenge section uses 1.5rem top padding on mobile and 2rem at desktop widths. It places its eyebrow at the top, the larger heading just below it, and its explanatory paragraph below the heading. Leave 3rem between the paragraph and the four-note rectangular stack. Notes use native sticky positioning and increasing stacking order, so scrolling down reveals them in sequence, scrolling up reverses the sequence, and the final note releases into the next section. Reduced-motion mode presents the notes as a normal list. Each narrower note has a larger, centered product link at the top, linking to its Ansh Tech Labs solution page.
 - "Cards" are plain blocks: no border, fill or radius. A 4.5rem `line-strong` rule sits above and turns `accent` on hover; the H3 turns `accent-text`. Class: `.card`.
-- Buttons: square, bold, min height 44px. Primary `bg-accent text-on-accent`; the home hero and navigation primary CTAs use `bg-accent-text/80` to match. Secondary `bg-alt text-accent-text`.
+- Exception: the three specialist-experience notes use square corners, a neutral fill and thin border. Hover changes the fill to `accent-10`, raises the note and adds an accent-tinted shadow; reduced-motion preferences disable the raise.
+- Buttons: square, bold, min height 44px. Primary `bg-accent text-on-accent`; the home hero and navigation primary CTAs use the same fill and text colors. Secondary `bg-alt text-accent-text`.
 - Footer: `bg-footer`, light text, white on hover.
 - Breakpoints: Tailwind defaults (`sm 640`, `md 768`, `lg 1024`, `xl 1280`). Design mobile first.
 - Grids: 4-up collapse to 2-up at `md`, 1-up below. 2-up audience blocks stack below `md`.
@@ -144,7 +148,7 @@ JetBrains Mono Variable for body text, labels and standard headings; Chakra Petc
 
 `button-primary` is the only high-emphasis action per screen. Primary: `bg-accent text-on-accent font-bold px-7 py-3.5`, trailing ↗ icon. Secondary: 1px `line` border, `text-text`, hover rule `accent`. Link: `accent-text` with arrow. Min height 44px.
 
-`card` is the default surface for grouped content. No shadow by default. Background `{colors.neutral}`, text `{colors.primary}`, rounded `{rounded.md}`, padding 24px.
+`card` is the default surface for grouped content. No shadow by default. Background `{colors.neutral}`, text `{colors.primary}`, rounded `{rounded.md}`, padding 24px. The specialist-experience notes are the section-specific bordered, square-cornered hover variant described above.
 
 `cta-band` is `bg-band` with text left, primary button right. Body text uses `text-muted` (not `faint`).
 

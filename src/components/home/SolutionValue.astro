@@ -3,33 +3,44 @@
 // category) and the outcome it gives (blurb). Cards come from solutions.ts.
 // Product visuals are not built yet (design.md section 7.3, item 7): add them when
 // sanitized screenshots or approved diagrams exist.
+import TargetScope from "../TargetScope.astro";
 import ProductCard from "../ProductCard.astro";
 import { withBase } from "../../utils/url";
 import { solutions } from "../../data/solutions";
 import { solution } from "../../data/home";
 ---
 
-<section data-section="solution" class="section bg-alt">
+<section data-section="solution" class="section bg-alt scope-panel">
+  <div aria-hidden="true" class="scope-panel__art">
+    <TargetScope
+      backgroundClass="scope-backdrop scope-backdrop--top-left"
+      gradientId="scope-solution-gradient"
+    />
+  </div>
   <div class="container-site">
-    <p data-ix="eyebrow" class="eyebrow">{solution.eyebrow}</p>
+    <p data-ix="eyebrow" class="eyebrow">
+      {solution.eyebrow}
+    </p>
     <h2 class="mb-4 max-w-3xl">{solution.title}</h2>
-    <p data-ix="lead" class="mb-6 max-w-2xl text-muted">{solution.lead}</p>
+    <p data-ix="lead" class="mb-6 max-w-2xl text-muted">
+      {solution.lead}
+    </p>
     <ul data-ix="small" class="mb-12 flex flex-wrap gap-x-6 gap-y-2">
-      {
-        solution.audiences.map((a) => (
-          <li>
-            <a
-              href={withBase(a.href)}
-              class="font-bold text-accent-text underline underline-offset-4"
-            >
-              {a.label} ↗
-            </a>
-          </li>
-        ))
-      }
+      {solution.audiences.map((a) => (
+        <li>
+          <a
+            href={withBase(a.href)}
+            class="font-bold text-accent-text underline underline-offset-4"
+          >
+            {a.label} ↗
+          </a>
+        </li>
+      ))}
     </ul>
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-      {solutions.map((s, i) => <ProductCard solution={s} index={i} />)}
+      {solutions.map((s, i) => (
+        <ProductCard solution={s} index={i} />
+      ))}
     </div>
   </div>
 </section>

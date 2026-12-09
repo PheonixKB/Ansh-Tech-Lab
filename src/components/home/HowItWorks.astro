@@ -1,26 +1,39 @@
 ---
 // Section 5 of 7: How it works. Three numbered steps (the three pillars:
 // Collect, Correlate, Analyze/Report). Steps light up in order via [data-pipeline].
+import TargetScope from "../TargetScope.astro";
 import { howItWorks } from "../../data/home";
 ---
 
-<section id="how-it-works" data-section="how-it-works" class="section scroll-mt-20">
+<section
+  id="how-it-works"
+  data-section="how-it-works"
+  class="section scroll-mt-20 scope-panel"
+>
+  <div aria-hidden="true" class="scope-panel__art">
+    <TargetScope
+      backgroundClass="scope-backdrop scope-backdrop--bottom-right"
+      gradientId="scope-how-it-works-gradient"
+    />
+  </div>
   <div class="container-site">
-    <p data-ix="eyebrow" class="eyebrow">{howItWorks.eyebrow}</p>
+    <p data-ix="eyebrow" class="eyebrow">
+      {howItWorks.eyebrow}
+    </p>
     <h2 class="mb-4 max-w-3xl">{howItWorks.title}</h2>
-    <p data-ix="lead" class="mb-12 max-w-2xl text-muted">{howItWorks.lead}</p>
+    <p data-ix="lead" class="mb-12 max-w-2xl text-muted">
+      {howItWorks.lead}
+    </p>
     <ol data-pipeline class="grid grid-cols-1 gap-6 md:grid-cols-3">
-      {
-        howItWorks.steps.map((step, i) => (
-          <li data-ix="large" data-step class="card">
-            <p class="mb-6 text-sm text-accent-text">
-              {String(i + 1).padStart(2, "0")}
-            </p>
-            <h3 class="mb-3">{step.title}</h3>
-            <p class="text-muted">{step.body}</p>
-          </li>
-        ))
-      }
+      {howItWorks.steps.map((step, i) => (
+        <li data-ix="large" data-step class="card">
+          <p class="mb-6 text-sm text-accent-text">
+            {String(i + 1).padStart(2, "0")}
+          </p>
+          <h3 class="mb-3">{step.title}</h3>
+          <p class="text-muted">{step.body}</p>
+        </li>
+      ))}
     </ol>
   </div>
 </section>

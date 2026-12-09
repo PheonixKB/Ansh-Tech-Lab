@@ -12,7 +12,8 @@ import { solutions } from "./solutions";
 export const hero = {
   eyebrow: "Digital forensics, OSINT and cyber-intelligence",
   title: "From complex digital data to actionable legal evidence",
-  lead: "Intelligence platforms and forensic tools for the teams that turn fragmented digital traces into meaningful investigative insight.",
+  promise:
+    "One framework runs through every solution: collect, correlate, analyze and report.",
   primary: { label: "Request a Demo", href: "/contact/" },
   secondary: { label: "Explore Solutions", href: "/solutions/" },
 };
@@ -29,7 +30,7 @@ export const socialProof = {
     },
     {
       label: "Built for investigative workflows",
-      body: "One framework runs through every solution: collect, correlate, analyze and report.",
+      body: hero.promise,
     },
     {
       label: "Law enforcement & corporate security",
@@ -46,6 +47,7 @@ export const problem = {
   points: solutions.map((s) => ({
     label: s.name,
     text: s.challenge.title,
+    href: `/solutions/${s.slug}/`,
   })),
 };
 

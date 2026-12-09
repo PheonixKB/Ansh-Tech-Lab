@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource/chakra-petch/400.css";
 @import "@fontsource-variable/jetbrains-mono";
 
 /*
@@ -45,6 +46,7 @@
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-mono:
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-heading: "Chakra Petch", sans-serif;
 }
 
 @layer base {
@@ -105,10 +107,12 @@
     width: 100%;
     max-width: 1100px;
     padding-inline: 1rem;
+    text-align: left;
   }
   @media (min-width: 1024px) {
     .container-site {
       padding-inline: 1.5rem;
+      text-align: left;
     }
   }
   .section {
@@ -118,6 +122,17 @@
     .section {
       padding-block: 5rem;
     }
+  }
+  .home-page > .section {
+    min-height: calc(100dvh - 4rem - 1px);
+  }
+  .home-page > .section:not([data-section="hero"]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .home-page > .section[data-section="social-proof"] {
+    justify-content: flex-start;
   }
 
   .eyebrow {
@@ -226,6 +241,105 @@
     color: var(--color-accent-text);
   }
 
+  .social-proof-note {
+    height: 100%;
+    padding: 0;
+  }
+  .social-proof-note::before {
+    display: none;
+  }
+  .social-proof-note__surface {
+    border: 1px solid var(--color-line-strong);
+    background-color: var(--color-page);
+    height: 100%;
+    padding: 1.5rem;
+  }
+  .social-proof-note:hover .social-proof-note__surface {
+    border-color: var(--color-accent-dim);
+    background-color: var(--color-accent-10);
+    box-shadow: 0 12px 28px
+      color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+  .social-proof-note:hover h2 {
+    color: var(--color-accent-text);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .social-proof-note__surface {
+      transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+    .social-proof-note:hover .social-proof-note__surface {
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  .challenge-stack {
+    padding-bottom: 5rem;
+  }
+  .challenge-note {
+    position: sticky;
+    top: 5.5rem;
+    z-index: 1;
+    display: flex;
+    width: min(100%, 26rem);
+    min-height: 14rem;
+    flex-direction: column;
+    justify-content: flex-start;
+    border: 1px solid var(--color-line-strong);
+    background-color: var(--color-page);
+    padding: 1.5rem;
+    margin-inline: auto;
+  }
+  .challenge-note::before {
+    display: none;
+  }
+  .challenge-note__link {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    color: var(--color-accent-text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .challenge-note__link:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .challenge-note__body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .challenge-note:nth-child(2) {
+    z-index: 2;
+  }
+  .challenge-note:nth-child(3) {
+    z-index: 3;
+  }
+  .challenge-note:nth-child(4) {
+    z-index: 4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .challenge-stack {
+      padding-bottom: 0;
+    }
+    .challenge-note {
+      position: relative;
+      top: auto;
+      min-height: 0;
+    }
+  }
+
   .tag {
     display: inline-block;
     padding: 0.125rem 0.625rem;
@@ -330,6 +444,49 @@
   top: 1rem;
   translate: -50% 0;
   opacity: 0.35;
+}
+.scope-panel {
+  position: relative;
+  isolation: isolate;
+}
+.scope-panel__art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scope-panel__art > .scope-backdrop {
+  position: absolute;
+  width: min(110vw, 1050px);
+  max-width: none;
+  opacity: 0.22;
+}
+.scope-backdrop--bottom-right {
+  top: 100%;
+  left: 100%;
+  translate: -50% -50%;
+}
+.scope-backdrop--top-right {
+  top: 0;
+  left: 100%;
+  translate: -50% -50%;
+}
+.scope-backdrop--top-left {
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+}
+@media (max-width: 767px) {
+  .scope-panel__art > .scope-backdrop {
+    width: min(140vw, 700px);
+    opacity: 0.16;
+  }
+}
+@media (max-width: 767px) {
+  .hero-scope-bg > .scope {
+    display: none;
+  }
 }
 @media (min-width: 768px) {
   .hero-scope-bg > .scope {

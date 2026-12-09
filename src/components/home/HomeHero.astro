@@ -7,18 +7,48 @@ import { hero } from "../../data/home";
 
 <section
   data-section="hero"
-  class="section hero-glow hero-scope-bg pb-12 pt-16 md:pt-24"
+  class="section hero-glow hero-scope-bg flex min-h-[calc(100dvh_-_4rem_-_1px)] flex-col justify-between pb-12 pt-16 md:pt-24"
 >
   <TargetScope />
-  <div class="container-site">
-    <p data-ix="eyebrow" class="eyebrow">{hero.eyebrow}</p>
-    <h1 class="mb-6 max-w-5xl">{hero.title}</h1>
-    <p data-ix="lead" class="mb-10 max-w-2xl text-lg text-muted">{hero.lead}</p>
-    <div data-ix="small" class="flex flex-col gap-4 sm:flex-row">
-      <a href={withBase(hero.primary.href)} class="btn btn-primary">
+  <p
+    data-ix="eyebrow"
+    data-hero-fade
+    class="eyebrow absolute left-4 top-4 lg:left-6"
+  >
+    {hero.eyebrow}
+  </p>
+  <div class="container-site mx-0 flex w-full max-w-none flex-1 flex-col justify-center">
+    <div>
+      <p
+        data-hero-fade
+        class="mb-6 max-w-full text-left font-heading text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.2] tracking-[-0.02em] font-normal text-accent-text/80 md:max-w-[32%] lg:max-w-[40%] xl:max-w-[46%]"
+      >
+        {hero.title}
+      </p>
+      <p
+        data-hero-fade
+        class="max-w-full text-left text-muted md:max-w-[32%] lg:max-w-[40%] xl:max-w-[46%]"
+      >
+        {hero.promise}
+      </p>
+    </div>
+  </div>
+  <div class="container-site mx-0 max-w-none">
+    <div
+      data-ix="small"
+      data-hero-fade
+      class="mt-auto flex w-full max-w-full flex-col items-start gap-6 md:max-w-[32%] lg:max-w-[40%] lg:flex-row lg:items-center lg:justify-between xl:max-w-[46%]"
+    >
+      <a
+        href={withBase(hero.primary.href)}
+        class="btn btn-primary bg-accent px-4 py-2 text-sm text-on-accent"
+      >
         {hero.primary.label}
       </a>
-      <a href={withBase(hero.secondary.href)} class="btn btn-secondary">
+      <a
+        href={withBase(hero.secondary.href)}
+        class="btn btn-secondary self-end px-4 py-2 text-sm mr-8 text-accent-text/80 lg:self-auto"
+      >
         {hero.secondary.label}
       </a>
     </div>
