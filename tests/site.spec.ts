@@ -139,7 +139,7 @@ test("the reticle artwork continues across the next four sections", async ({
     ["social-proof", "scope-backdrop--bottom-right"],
     ["problem", "scope-backdrop--top-right"],
     ["solution", "scope-backdrop--top-left"],
-    ["how-it-works", "scope-backdrop--bottom-right"],
+    ["how-it-works", "scope-backdrop--bottom-left"],
   ] as const;
 
   for (const [sectionName, placement] of placements) {

@@ -467,6 +467,11 @@
   left: 100%;
   translate: -50% -50%;
 }
+.scope-backdrop--bottom-left {
+  top: 100%;
+  left: 0;
+  translate: -50% -50%;
+}
 .scope-backdrop--top-right {
   top: 0;
   left: 100%;
