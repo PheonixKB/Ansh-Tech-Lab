@@ -645,3 +645,135 @@
     opacity: 1;
   }
 }
+
+/* ============================================================
+   Home hero / proof / problem staged scroll transition.
+   Only active when the matchMedia query in animations.ts matches.
+   ============================================================ */
+
+/* 
+   In staged mode, the stage is a grid stacking hero + proof.
+   A fixed-position LAYER (not the wrapper) holds the reticle wrapper.
+   The reticle wrapper is sized to match the hero reticle's natural position.
+*/
+.hero-stage.is-staged {
+  /* Grid layout stacking hero + proof in same cell */
+  display: grid;
+  grid-template-areas: "stage";
+  height: 100svh;
+  min-height: 100svh;
+  overflow-x: clip; /* Prevent horizontal scroll */
+  overflow-y: visible; /* Allow vertical scroll */
+  background-color: var(--color-page);
+  /* No transform/filter/will-change - would break fixed positioning */
+}
+
+.hero-stage.is-staged > [data-section="hero"],
+.hero-stage.is-staged > [data-section="social-proof"] {
+  grid-area: stage;
+  height: 100%;
+  min-height: 100svh;
+}
+
+.hero-stage.is-staged > [data-section="hero"] {
+  overflow: visible;
+  isolation: auto;
+}
+
+.hero-stage.is-staged > [data-section="hero"]::before {
+  z-index: 0;
+}
+
+.hero-stage.is-staged > [data-section="hero"] [data-hero-fade]:not(.eyebrow) {
+  position: relative;
+  z-index: 3;
+}
+
+.hero-stage.is-staged > [data-section="hero"] .eyebrow {
+  z-index: 3;
+}
+
+/* The reticle WRAPPER (not the fixed layer) - positioned to match hero reticle's natural position */
+.hero-stage.is-staged [data-hero-bg] {
+  position: fixed;
+  /* No inset: 0 - sized to match hero reticle's natural box */
+  pointer-events: none;
+  z-index: 10; /* Above section backgrounds, below text/cards */
+  transform-origin: center center; /* Center of this wrapper's box */
+}
+
+.hero-stage.is-staged > [data-section="social-proof"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background-color: transparent; /* Let reticle show through */
+}
+
+.hero-stage__proof-bg {
+  display: none;
+}
+
+.hero-stage.is-staged [data-proof-bg] {
+  position: absolute;
+  z-index: 5; /* Above reticle (10), below text (15) */
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  background-color: var(--color-alt);
+}
+
+.hero-stage.is-staged [data-proof-content] {
+  position: relative;
+  z-index: 15; /* Above reticle and proof background */
+}
+
+/* Problem section in staged mode */
+.hero-stage.is-staged ~ [data-section="problem"] {
+  background-color: transparent; /* Let reticle show through */
+  /* Will be pinned by ScrollTrigger, pinSpacing true */
+}
+
+.hero-stage.is-staged ~ [data-section="problem"] > .container-site {
+  position: relative;
+  z-index: 15; /* Above reticle */
+}
+
+/* Prevent reticle from leaking into section 03 and beyond */
+.hero-stage.is-staged ~ [data-section="solution"] {
+  background-color: var(--color-page);
+  z-index: 20;
+  position: relative;
+}
+
+/* Fixed layer container - added by JS, not CSS */
+.hero-stage__fixed-layer {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 10;
+  /* No transform/filter/will-change on this or any ancestor */
+}
+
+/* Fallback for mobile / short screens */
+@media (max-width: 767px) {
+  .hero-stage.is-staged {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .hero-stage.is-staged [data-hero-bg] {
+    position: absolute;
+    inset: auto;
+    width: 560px;
+    max-width: none;
+    left: 50%;
+    top: 1rem;
+    translate: -50% 0;
+    opacity: 0.35;
+  }
+  .hero-stage__fixed-layer {
+    display: none;
+  }
+}
