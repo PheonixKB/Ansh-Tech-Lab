@@ -3,24 +3,17 @@
 // category) and the outcome it gives (blurb). Cards come from solutions.ts.
 // Product visuals are not built yet (design.md section 7.3, item 7): add them when
 // sanitized screenshots or approved diagrams exist.
-import TargetScope from "../TargetScope.astro";
 import ProductCard from "../ProductCard.astro";
 import { withBase } from "../../utils/url";
 import { solutions } from "../../data/solutions";
 import { solution } from "../../data/home";
 ---
 
-<section data-section="solution" class="section bg-alt scope-panel">
-  <div aria-hidden="true" class="scope-panel__art">
-    <TargetScope
-      backgroundClass="scope-backdrop scope-backdrop--top-left"
-      gradientId="scope-solution-gradient"
-    />
-  </div>
+<section data-section="solution" class="section bg-alt">
+  <p data-ix="eyebrow" class="eyebrow">
+    {solution.eyebrow}
+  </p>
   <div class="container-site">
-    <p data-ix="eyebrow" class="eyebrow">
-      {solution.eyebrow}
-    </p>
     <h2 class="mb-4 max-w-3xl">{solution.title}</h2>
     <p data-ix="lead" class="mb-6 max-w-2xl text-muted">
       {solution.lead}

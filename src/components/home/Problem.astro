@@ -1,31 +1,26 @@
 ---
 // Section 3 of 7: Problem statement. Shows the visitor what they are dealing with.
 // The four points come from each solution's `challenge.title` in solutions.ts.
-import TargetScope from "../TargetScope.astro";
 import { problem } from "../../data/home";
 import { withBase } from "../../utils/url";
 ---
 
-<section data-section="problem" class="section pt-6 md:pt-8 scope-panel">
-  <div aria-hidden="true" class="scope-panel__art">
-    <TargetScope
-      backgroundClass="scope-backdrop scope-backdrop--top-right"
-      gradientId="scope-problem-gradient"
-    />
-  </div>
+<section data-section="problem" class="section pt-6 md:pt-8">
+  <p data-ix="eyebrow" class="eyebrow mb-2">
+    {problem.eyebrow}
+  </p>
   <div class="container-site">
-    <p data-ix="eyebrow" class="eyebrow mb-2">
-      {problem.eyebrow}
-    </p>
-    <div>
-      <h2 class="mb-4 max-w-full text-4xl lg:text-5xl">{problem.title}</h2>
+    <div class="problem-text">
+      <h2 class="mb-14 max-w-full text-4xl lg:text-5xl">{problem.title}</h2>
       <p data-ix="lead" class="max-w-full text-muted">
         {problem.lead}
       </p>
     </div>
-    <ul class="challenge-stack mt-12 flex flex-col gap-6">
+  </div>
+  <div class="challenge-viewport">
+    <ul class="challenge-stack flex flex-col gap-6">
       {problem.points.map((point) => (
-        <li class="card challenge-note">
+        <li data-ix="large" class="card challenge-note">
           <a href={withBase(point.href)} class="challenge-note__link">
             {point.label}
           </a>

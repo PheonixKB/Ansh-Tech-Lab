@@ -9,7 +9,9 @@ import { hero } from "../../data/home";
   data-section="hero"
   class="section hero-glow hero-scope-bg flex min-h-[calc(100dvh_-_4rem_-_1px)] flex-col justify-between pb-12 pt-16 md:pt-24"
 >
-  <TargetScope />
+  <div data-hero-bg class="hero-stage__reticle" aria-hidden="true">
+    <TargetScope />
+  </div>
   <p
     data-ix="eyebrow"
     data-hero-fade
@@ -21,12 +23,14 @@ import { hero } from "../../data/home";
     <div>
       <p
         data-hero-fade
+        data-ix="heading"
         class="mb-6 max-w-full text-left font-heading text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.2] tracking-[-0.02em] font-normal text-accent-text/80 md:max-w-[32%] lg:max-w-[40%] xl:max-w-[46%]"
       >
         {hero.title}
       </p>
       <p
         data-hero-fade
+        data-ix="lead"
         class="max-w-full text-left text-muted md:max-w-[32%] lg:max-w-[40%] xl:max-w-[46%]"
       >
         {hero.promise}

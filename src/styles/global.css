@@ -2,6 +2,15 @@
 @import "@fontsource/chakra-petch/400.css";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* Override font-display for heading font to block to prevent layout shift */
+@font-face {
+  font-family: "Chakra Petch";
+  font-weight: 400;
+  font-display: block;
+  src: url("@fontsource/chakra-petch/files/chakra-petch-latin-400-normal.woff2")
+    format("woff2");
+}
+
 /*
   Light theme sampled from a screenshot of the ivpn.net home page (23 Nov 2026):
   white page, #F2F2F2 grey, #449CF8 sky blue, #222226 text and footer, monospace type,
@@ -47,6 +56,31 @@
   --font-mono:
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-heading: "Chakra Petch", sans-serif;
+}
+
+/*
+  Reticle geometry: single source of truth, read by GSAP
+  (src/scripts/animations.ts) and by the staged proof-cards CSS.
+  The wrapper is authored at hero size x proof scale; its outer
+  tick ring (TargetScope .scope-ticks, r=286 + half stroke 4 =
+  290 of the 600-unit viewBox) has radius RATIO x viewport width
+  at the proof/problem/solution holds, where RATIO is the value
+  at the reference width: 290/600 x 620px x 2.2 / 1900px.
+  JS may override --reticle-ring-radius on the stage (smaller)
+  when the proof cards would otherwise get under 320px.
+  --proof-cards-dx / --proof-cards-width are set from JS.
+*/
+:root {
+  --reticle-hero-size: 620px;
+  --reticle-proof-scale: 2.2;
+  --reticle-problem-scale: 2;
+  --reticle-ring-outer: 290;
+  --reticle-size-ref: 1900px;
+  --reticle-clearance: 24px;
+  --reticle-ring-radius: calc(
+    var(--reticle-ring-outer) / 600 * var(--reticle-hero-size) *
+      var(--reticle-proof-scale) * 100vw / var(--reticle-size-ref)
+  );
 }
 
 @layer base {
@@ -98,6 +132,16 @@
     html {
       scroll-behavior: auto;
     }
+  }
+
+  /* ScrollSmoother: disable native smooth scroll when active */
+  html.has-smooth-scroll {
+    scroll-behavior: auto;
+  }
+
+  /* Scroll padding for in-page anchors */
+  html {
+    scroll-padding-top: var(--hero-header-height, 65px);
   }
 }
 
@@ -279,13 +323,17 @@
   .challenge-stack {
     padding-bottom: 5rem;
   }
+  /* Unstaged: cards in normal flow below the text block. */
+  .challenge-viewport {
+    margin-top: 3rem;
+  }
   .challenge-note {
     position: sticky;
     top: 5.5rem;
     z-index: 1;
     display: flex;
     width: min(100%, 26rem);
-    min-height: 14rem;
+    min-height: 13.125rem;
     flex-direction: column;
     justify-content: flex-start;
     border: 1px solid var(--color-line-strong);
@@ -434,7 +482,7 @@
     transparent 75%
   );
 }
-.hero-scope-bg > .scope {
+.hero-scope-bg .scope {
   position: absolute;
   z-index: -1;
   pointer-events: none;
@@ -489,13 +537,13 @@
   }
 }
 @media (max-width: 767px) {
-  .hero-scope-bg > .scope {
+  .hero-scope-bg .scope {
     display: none;
   }
 }
 @media (min-width: 768px) {
-  .hero-scope-bg > .scope {
-    width: 620px;
+  .hero-scope-bg .scope {
+    width: var(--reticle-hero-size);
     left: auto;
     right: -120px;
     top: 50%;
@@ -504,7 +552,7 @@
   }
 }
 @media (min-width: 1280px) {
-  .hero-scope-bg > .scope {
+  .hero-scope-bg .scope {
     right: 2%;
   }
 }
@@ -656,23 +704,52 @@
    A fixed-position LAYER (not the wrapper) holds the reticle wrapper.
    The reticle wrapper is sized to match the hero reticle's natural position.
 */
+/* Pre-build state (JS adds the class before fonts/layout settle):
+   staged sections hidden so a refresh can never flash them. */
+.hero-stage.is-prestaged [data-proof-eyebrow],
+.hero-stage.is-prestaged [data-proof-heading],
+.hero-stage.is-prestaged [data-proof-card],
+.home-page:has(.hero-stage.is-prestaged)
+  [data-section="problem"]
+  [data-ix="eyebrow"],
+.home-page:has(.hero-stage.is-prestaged) [data-section="problem"] h2,
+.home-page:has(.hero-stage.is-prestaged)
+  [data-section="problem"]
+  [data-ix="lead"],
+.home-page:has(.hero-stage.is-prestaged)
+  [data-section="problem"]
+  [data-ix="large"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Hide footer during pre-build to prevent flicker */
+.home-page:has(.hero-stage.is-prestaged) ~ footer {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .hero-stage.is-staged {
-  /* Grid layout stacking hero + proof in same cell */
+  /* Grid layout stacking hero + proof in same cell. The stage is
+     exactly the viewport height minus the sticky header, so the
+     pinned hero is identical to the unstaged hero at scroll 0. */
   display: grid;
   grid-template-areas: "stage";
-  height: 100svh;
-  min-height: 100svh;
+  grid-template-rows: minmax(0, 1fr);
+  height: calc(100svh - var(--hero-header-height, 65px));
+  min-height: calc(100svh - var(--hero-header-height, 65px));
   overflow-x: clip; /* Prevent horizontal scroll */
   overflow-y: visible; /* Allow vertical scroll */
-  background-color: var(--color-page);
+  background-color: transparent; /* Section bg layer shows through */
   /* No transform/filter/will-change - would break fixed positioning */
 }
 
 .hero-stage.is-staged > [data-section="hero"],
-.hero-stage.is-staged > [data-section="social-proof"] {
+.hero-stage.is-staged > [data-section="social-proof"],
+.hero-stage.is-staged > [data-section="problem"] {
   grid-area: stage;
   height: 100%;
-  min-height: 100svh;
+  min-height: 0;
 }
 
 .hero-stage.is-staged > [data-section="hero"] {
@@ -694,7 +771,8 @@
 }
 
 /* The reticle WRAPPER (not the fixed layer) - positioned to match hero reticle's natural position */
-.hero-stage.is-staged [data-hero-bg] {
+.hero-stage.is-staged [data-hero-bg],
+.hero-stage__fixed-layer [data-hero-bg] {
   position: fixed;
   /* No inset: 0 - sized to match hero reticle's natural box */
   pointer-events: none;
@@ -702,10 +780,22 @@
   transform-origin: center center; /* Center of this wrapper's box */
 }
 
+/* SVG fills wrapper when in fixed layer (no longer inside .hero-scope-bg).
+   Opacity 1 here: the wrapper carries the unstaged 0.8 value. */
+.hero-stage.is-staged [data-hero-bg] .scope,
+.hero-stage__fixed-layer [data-hero-bg] .scope {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 1;
+}
+
 .hero-stage.is-staged > [data-section="social-proof"] {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   background-color: transparent; /* Let reticle show through */
 }
 
@@ -714,34 +804,213 @@
 }
 
 .hero-stage.is-staged [data-proof-bg] {
-  position: absolute;
-  z-index: 5; /* Above reticle (10), below text (15) */
-  inset: 0;
-  display: block;
-  pointer-events: none;
-  background-color: var(--color-alt);
+  /* Superseded by the fixed section background layer (JS-created);
+     kept in the DOM inert so unstaged markup is unchanged. */
+  display: none;
 }
 
 .hero-stage.is-staged [data-proof-content] {
   position: relative;
   z-index: 15; /* Above reticle and proof background */
+  /* Full stage width so the cards margin below is measured
+     from the stage right edge; the centred inner column keeps
+     the H2 where it is. */
+  max-width: none;
+  padding-inline: 0;
+}
+
+/* Proof cards, staged: the column sits left of the reticle's
+   outer ring. --proof-cards-dx (set from JS) is the horizontal
+   distance from the stage right edge to the cards' right edge,
+   chosen so the bottom card's bottom-right corner clears the
+   ring (centre at the proof corner) by --reticle-clearance.
+   --proof-cards-width is the space left between the header
+   logo edge and that right edge, capped at the natural column
+   width. The 23rem term is the inner column's content right
+   edge offset from centre (max-w-3xl 48rem minus px-4).
+   Unstaged (mobile, short screens, reduced motion, no JS):
+   normal flow, full width. */
+.hero-stage.is-staged .proof-cards {
+  align-self: flex-end;
+  flex-shrink: 0;
+  width: var(--proof-cards-width, 100%);
+  margin-right: calc(var(--proof-cards-dx, 0px) + 23rem - 50vw);
+}
+
+/* Per-card step along the ring arc: --proof-card-offset is set
+   from JS (syncProofCards) so each card's bottom-right corner
+   clears the outer ring by the same gap. Layout only (no
+   transform), so the reveal tween still owns transform. */
+.hero-stage.is-staged .proof-cards > li {
+  flex-shrink: 0;
+  width: 100%;
+  /* Override .social-proof-note height:100%, which resolves
+     against the column once width is definite; cards keep
+     their natural content height. */
+  height: auto;
+  margin-left: var(--proof-card-offset, 0px);
+}
+
+/* Proof eyebrow, unstaged (mobile, short screens, reduced motion,
+   no JS): in normal flow above the H2, left edge aligned with
+   the container content edge (the same edge the header logo
+   sits on: container-site padding-inline inside the 1100px
+   container). */
+.home-page > [data-section="social-proof"] [data-proof-eyebrow] {
+  padding-left: 1rem;
+}
+@media (min-width: 1024px) {
+  .home-page > [data-section="social-proof"] [data-proof-eyebrow] {
+    padding-left: max(1.5rem, calc((100vw - 1100px) / 2 + 1.5rem));
+  }
+}
+
+/* Proof eyebrow, staged: top-left corner of the proof stage.
+   Left edge aligned with the header logo (container-site
+   padding-inline: 1rem, 1.5rem at >=1024px); top edge 24px
+   below the stage top, which is the header's bottom edge at
+   the proof hold. Positioned relative to the proof section
+   (the stage grid item), not the centred container. */
+.hero-stage.is-staged [data-proof-eyebrow] {
+  position: absolute;
+  left: 1rem;
+  top: 1.5rem;
+  z-index: 15;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+@media (min-width: 1024px) {
+  .hero-stage.is-staged [data-proof-eyebrow] {
+    left: 1.5rem;
+  }
+}
+
+/* Problem inside the stage, unstaged (no JS, reduced motion,
+   <768px, short screens): plain full-height stacked section like
+   the other home sections. The staged rules below override this. */
+.hero-stage:not(.is-staged) > [data-section="problem"] {
+  min-height: calc(100dvh - 4rem - 1px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hero-stage:not(.is-staged) > [data-section="problem"] [data-ix="eyebrow"] {
+  padding-left: 1rem;
+}
+@media (min-width: 1024px) {
+  .hero-stage:not(.is-staged)
+    > [data-section="problem"]
+    [data-ix="eyebrow"] {
+    padding-left: max(1.5rem, calc((100vw - 1100px) / 2 + 1.5rem));
+  }
+}
+
+/* Hand-off swipe masks (staged only): proof text swipes up out of
+   its blocks and Problem text swipes up into place inside them, so
+   text is never visible outside its own block. The stage removes
+   the class without JS, so unstaged pages keep normal flow. */
+.hero-stage.is-staged [data-proof-heading],
+.hero-stage.is-staged [data-proof-eyebrow],
+.hero-stage.is-staged > [data-section="problem"] h2,
+.hero-stage.is-staged > [data-section="problem"] [data-ix="eyebrow"],
+.hero-stage.is-staged > [data-section="problem"] [data-ix="lead"] {
+  overflow: hidden;
 }
 
 /* Problem section in staged mode */
-.hero-stage.is-staged ~ [data-section="problem"] {
+.home-page:has(.hero-stage.is-staged) [data-section="problem"] {
   background-color: transparent; /* Let reticle show through */
+  position: relative;
   /* Will be pinned by ScrollTrigger, pinSpacing true */
 }
 
-.hero-stage.is-staged ~ [data-section="problem"] > .container-site {
+.home-page:has(.hero-stage.is-staged)
+  [data-section="problem"]
+  > .container-site {
   position: relative;
   z-index: 15; /* Above reticle */
 }
 
-/* Prevent reticle from leaking into section 03 and beyond */
-.hero-stage.is-staged ~ [data-section="solution"] {
-  background-color: var(--color-page);
-  z-index: 20;
+/* Staged Problem layout: the text block stays at the top of the
+   pinned section while the card viewport owns the remaining area.
+   BIG widths split the row (34vw text / cards from 47vw); SMALL
+   widths stack the cards below the lead. The viewport clips the
+   carousel at the section edges (header bottom at BIG, the lead's
+   bottom at SMALL via --challenge-clip-top, set from JS). */
+.home-page:has(.hero-stage.is-staged) [data-section="problem"] {
+  justify-content: flex-start;
+}
+.home-page:has(.hero-stage.is-staged)
+  [data-section="problem"]
+  .challenge-viewport {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin-top: 0;
+  overflow: clip;
+  z-index: 15;
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="problem"]
+    .challenge-viewport {
+    left: 1rem;
+    top: var(--challenge-clip-top, 0px);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="problem"]
+    .challenge-viewport {
+    left: 1.5rem;
+  }
+}
+@media (min-width: 1200px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="problem"]
+    .challenge-viewport {
+    left: 47vw;
+    top: 0;
+  }
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="problem"]
+    > .container-site {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .home-page:has(.hero-stage.is-staged) [data-section="problem"] .problem-text {
+    width: calc(34vw - 1.5rem);
+    margin-left: 1.5rem;
+  }
+}
+.home-page:has(.hero-stage.is-staged)
+  [data-section="problem"]
+  .challenge-stack {
+  width: var(--challenge-card-width, 100%);
+  margin: 0;
+  padding-bottom: 0;
+}
+.home-page:has(.hero-stage.is-staged) [data-section="problem"] .challenge-note {
+  position: relative;
+  top: auto;
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* Keep the problem lead clear of the reticle in the top-right
+   corner while it is on screen. */
+.home-page:has(.hero-stage.is-staged)
+  [data-section="problem"]
+  [data-ix="lead"] {
+  max-width: 60ch;
+}
+
+/* Solution section in staged mode: transparent background so
+   the reticle (top-left corner for this section) shows through.
+   The reticle is hidden by the glue fade before section 04. */
+.home-page:has(.hero-stage.is-staged) [data-section="solution"] {
+  background-color: transparent;
   position: relative;
 }
 
@@ -753,6 +1022,155 @@
   pointer-events: none;
   z-index: 10;
   /* No transform/filter/will-change on this or any ancestor */
+  contain: layout paint style; /* WP5: isolate reticle layer */
+}
+
+/* Section background layer (JS-created, staged mode only): one fixed
+   layer behind all content holding the two tones. Crossfade is by
+   opacity of the alt tone over the page tone, scrubbed with scroll
+   (see syncSectionBackgrounds in animations.ts). Sections' own
+   backgrounds are transparent while staged so this layer shows
+   through; fallbacks (no JS, reduced motion, <768px, short screens)
+   never create the layer and keep per-section backgrounds. */
+.section-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.section-bg-layer__tone {
+  position: absolute;
+  inset: 0;
+}
+.section-bg-layer__tone--page {
+  background-color: var(--color-page);
+}
+.section-bg-layer__tone--alt {
+  background-color: var(--color-alt);
+  opacity: 0;
+}
+.home-page:has(.hero-stage.is-staged) [data-section] {
+  background-color: transparent;
+}
+
+/* Problem/Solution eyebrows, unstaged: in normal flow above the
+   heading, left edge aligned with the container content edge
+   (eyebrow is a direct child of the section, like proof).
+   padding-left: 0 staged (see corner rule below). */
+.home-page > [data-section="problem"] [data-ix="eyebrow"],
+.home-page > [data-section="solution"] [data-ix="eyebrow"] {
+  padding-left: 1rem;
+}
+@media (min-width: 1024px) {
+  .home-page > [data-section="problem"] [data-ix="eyebrow"],
+  .home-page > [data-section="solution"] [data-ix="eyebrow"] {
+    padding-left: max(1.5rem, calc((100vw - 1100px) / 2 + 1.5rem));
+  }
+}
+
+/* Problem and Solution eyebrows, staged: top-left corner of their
+   section, aligned with the header logo's left edge (same tokens
+   as the proof eyebrow) and 1.5rem below the section top, which
+   sits at the header's bottom edge while pinned. Unstaged they
+   stay in normal flow above the heading. The staged problem
+   section's top padding (below) keeps >=16px clear of the H2. */
+.home-page:has(.hero-stage.is-staged)
+  [data-section="problem"]
+  [data-ix="eyebrow"],
+.home-page:has(.hero-stage.is-staged)
+  [data-section="solution"]
+  [data-ix="eyebrow"] {
+  position: absolute;
+  left: 1rem;
+  top: 1.5rem;
+  z-index: 15;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+@media (min-width: 1024px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="problem"]
+    [data-ix="eyebrow"],
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    [data-ix="eyebrow"] {
+    left: 1.5rem;
+  }
+}
+
+/* Solution product cell number: fixed-width tabular column before
+   the category label, same offset in every cell. */
+.product-cell__index {
+  width: 2ch;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+/* On the home Solution grey band the faint token is only 4.41:1;
+   the palette guidance is muted (not faint) on grey bands. */
+.home-page [data-section="solution"] .product-cell__index {
+  color: var(--color-muted);
+}
+
+/* ScrollSmoother wrapper styles (WP1) */
+#smooth-wrapper {
+  position: relative;
+  /* Above the fixed reticle layer (z 10) so staged content and
+     the opaque problem cards paint in front of the ring; the
+     section background layer (z 0) stays behind the reticle. */
+  z-index: 11;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+#smooth-content {
+  position: relative;
+  width: 100%;
+  will-change: transform;
+}
+
+/* Reticle rendering optimizations (WP5) */
+.hero-stage.is-staged [data-hero-bg],
+.hero-stage__fixed-layer [data-hero-bg] {
+  will-change: transform, opacity;
+  contain: layout paint style;
+}
+
+.hero-stage.is-staged [data-hero-bg] .scope,
+.hero-stage__fixed-layer [data-hero-bg] .scope {
+  will-change: transform, opacity;
+}
+
+/* Pause CSS animations inside reticle when hidden or outside active range (WP5) */
+.hero-stage__fixed-layer [data-hero-bg].is-hidden .scope *,
+.hero-stage.is-staged [data-hero-bg].is-hidden .scope * {
+  animation-play-state: paused !important;
+}
+
+/* Remove backdrop-filter from header while staged to avoid reticle layer issues (WP5) */
+header.is-staged-active {
+  backdrop-filter: none !important;
+  background-color: var(--color-page) !important;
+}
+
+/* Problem section: top padding clears the corner eyebrow
+   (top 1.5rem + ~17px height + >=36px gap) in staged mode.
+   H2 and lead sit 5.25rem from the section top; the H2 -> lead
+   gap is mb-14 (3.5rem) on the H2 (56px rect gap). */
+.home-page:has(.hero-stage.is-staged) [data-section="problem"] {
+  padding-top: 5.25rem;
+}
+
+/* Ensure header stays above everything */
+header {
+  z-index: 100;
+}
+
+/* Footer visible in staged mode */
+.home-page:has(.hero-stage.is-staged) ~ footer {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* Fallback for mobile / short screens */

@@ -1,21 +1,14 @@
 ---
 // Section 5 of 7: How it works. Three numbered steps (the three pillars:
 // Collect, Correlate, Analyze/Report). Steps light up in order via [data-pipeline].
-import TargetScope from "../TargetScope.astro";
 import { howItWorks } from "../../data/home";
 ---
 
 <section
   id="how-it-works"
   data-section="how-it-works"
-  class="section scroll-mt-20 scope-panel"
+  class="section scroll-mt-20"
 >
-  <div aria-hidden="true" class="scope-panel__art">
-    <TargetScope
-      backgroundClass="scope-backdrop scope-backdrop--bottom-left"
-      gradientId="scope-how-it-works-gradient"
-    />
-  </div>
   <div class="container-site">
     <p data-ix="eyebrow" class="eyebrow">
       {howItWorks.eyebrow}

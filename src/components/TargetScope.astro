@@ -1,18 +1,5 @@
----
-// Decorative hero background: a targeting reticle with a radar sweep.
-// Original artwork, drawn in code. Colours and motion live in global.css
-// (classes `scope-*`), so the CSP stays style-src 'self' and the animation
-// is switched off for visitors who prefer reduced motion.
-interface Props {
-  backgroundClass?: string;
-  gradientId?: string;
-}
-
-const { backgroundClass = "", gradientId = "scope-sweep-fill" } = Astro.props;
----
-
 <svg
-  class:list={["scope", backgroundClass]}
+  class="scope"
   viewBox="0 0 600 600"
   xmlns="http://www.w3.org/2000/svg"
   aria-hidden="true"
@@ -20,7 +7,7 @@ const { backgroundClass = "", gradientId = "scope-sweep-fill" } = Astro.props;
 >
   <defs>
     <linearGradient
-      id={gradientId}
+      id="scope-sweep-fill"
       gradientUnits="userSpaceOnUse"
       x1="300"
       y1="30"
@@ -64,7 +51,7 @@ const { backgroundClass = "", gradientId = "scope-sweep-fill" } = Astro.props;
   <g class="scope-sweep">
     <path
       d="M300 300 L300 30 A270 270 0 0 1 473.6 93.2 Z"
-      fill={`url(#${gradientId})`}
+      fill="url(#scope-sweep-fill)"
     ></path>
     <line x1="300" y1="300" x2="473.6" y2="93.2" class="scope-lead"></line>
   </g>

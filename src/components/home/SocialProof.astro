@@ -1,39 +1,41 @@
 ---
 // Section 2 of 7: Social proof. Three verified statements only.
 // No logos, numbers or testimonials until an admin approves them (AGENTS.md rule 2).
-import TargetScope from "../TargetScope.astro";
 import { socialProof } from "../../data/home";
 ---
 
 <section
   data-section="social-proof"
-  data-scroll-reveal="up"
-  class="section relative bg-alt scope-panel"
+  class="section relative bg-alt"
 >
-  <div aria-hidden="true" class="scope-panel__art">
-    <TargetScope
-      backgroundClass="scope-backdrop scope-backdrop--bottom-right"
-      gradientId="scope-social-proof-gradient"
-    />
-  </div>
-  <div class="container-site flex flex-1 flex-col justify-center">
-    <p data-ix="eyebrow" class="eyebrow absolute left-4 top-4 lg:left-6">
-      {socialProof.eyebrow}
-    </p>
-    <h1 class="absolute left-1/2 top-[12.5%] mb-0 w-full max-w-3xl -translate-x-1/2 text-center">
-      {socialProof.title}
-    </h1>
-    <ul class="my-auto grid grid-cols-1 gap-6 md:grid-cols-3">
-      {socialProof.items.map((item) => (
-        <li data-ix="large" class="card social-proof-note">
-          <div class="social-proof-note__surface">
-            <h2 class="mb-3 text-lg leading-[1.4] tracking-normal">
-              {item.label}
-            </h2>
-            <p class="text-muted">{item.body}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+  <div
+    data-proof-bg
+    aria-hidden="true"
+    class="hero-stage__proof-bg"
+  ></div>
+  <p data-proof-eyebrow data-ix="eyebrow" class="eyebrow">
+    {socialProof.eyebrow}
+  </p>
+  <div data-proof-content class="container-site flex flex-1 flex-col justify-center">
+    <div class="flex flex-1 flex-col justify-center w-full max-w-3xl mx-auto px-4">
+      <h1
+        data-proof-heading
+        class="mb-10 text-center"
+      >
+        {socialProof.title}
+      </h1>
+      <ul class="proof-cards flex flex-col gap-6 w-full" role="list">
+        {socialProof.items.map((item) => (
+          <li data-proof-card data-ix="large" class="card social-proof-note">
+            <div class="social-proof-note__surface">
+              <h2 class="mb-3 text-lg leading-[1.4] tracking-normal">
+                {item.label}
+              </h2>
+              <p class="text-muted">{item.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
