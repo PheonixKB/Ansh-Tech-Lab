@@ -125,4 +125,6 @@ package.json         # Dependencies and scripts
 
 **Home page order:** Hero, Social proof, Problem, Solution/value, How it works, FAQs, CTA (`src/pages/index.astro`; spec in `design.md` 7.1).
 
+**Home reticle journey (staged scroll only):** one fixed `TargetScope` layer. Centre travels hero right-centre → proof bottom-right (visual 2.2x) → problem top-right under the header (scale/opacity ease to 2.0x / 0.5x during the travel, glued 1:1 to the proof/problem boundary via a GSAP ticker `quickSetter`) → along the top edge to the solution top-left corner → leaves with the page and fades out before How It Works. Fully reversible (pure function of scroll). Proof eyebrow sits in the top-left corner of the proof stage in staged mode; in flow above the H1 otherwise. Fallbacks (mobile <768px, short screens, reduced motion, no JS): no staging, reticle only in the hero.
+
 **Current focus:** Version 1 launch â€” home page, solutions overview, 4 product pages, about, contact (form disabled), privacy, 404.

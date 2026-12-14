@@ -24,21 +24,28 @@ components:
     text: "Request a Demo"
     variant: primary
 ---
+
 ## Overview
+
 Company credibility page for two audiences: law-enforcement agencies and corporate security teams. Ends with a "Request a Demo" CTA.
 
 ## Colors
+
 No overrides.
 
 ## Typography
+
 No overrides.
 
 ## Layout
+
 Hero with headline + CTA. Three about-blocks stacked vertically. CTA below.
 
 ## Components
+
 `hero` — page headline with primary CTA. `about-blocks` — three-column layout below md, 1-column below md. `cta` — primary button.
 
 ## Do's and Don'ts
+
 - Do respect reduced-motion: hero fades in, no transitions on collapse.
 - Don't use `faint` anywhere; use `muted` instead.

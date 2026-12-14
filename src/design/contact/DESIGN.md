@@ -23,22 +23,29 @@ components:
   footer:
     show: privacy-link, about-links, contact-details
 ---
+
 ## Overview
+
 Contact page with demo request form and contact details. Form submission is disconnected until a form provider is approved by admins.
 
 ## Colors
+
 No overrides.
 
 ## Typography
+
 No overrides.
 
 ## Layout
+
 Hero at top, form centered below, footer with links and details below.
 
 ## Components
+
 `hero` — page headline with primary CTA. `demo-form` — disconnected form with fields name/email/company/message; submit disabled or "coming soon". `footer` — 4-column layout: brand + tagline, Solutions (4 links), Company (About, Contact, Request a Demo, Privacy), Our focus.
 
 ## Do's and Don'ts
+
 - Do keep CSP `form-action 'none'` until form provider is approved.
 - Don't enable form submission without admin approval.
 - Do use `muted` not `faint` for form labels.

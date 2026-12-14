@@ -17,21 +17,28 @@ components:
     alt: "Conceptual workflow illustration, placeholder"
     svg: "/images/og-default.png"
 ---
+
 ## Overview
+
 Friendly 404 page when a visitor lands on a broken link. Includes a "Return home" CTA.
 
 ## Colors
+
 No overrides.
 
 ## Typography
+
 No overrides.
 
 ## Layout
+
 Centered illustration + headline + sub text + CTA button below.
 
 ## Components
+
 `hero` — 404 headline + secondary CTA. `illustration` — placeholder SVG/alt text.
 
 ## Do's and Don'ts
+
 - Do keep the page minimal: no navigation, no footer links, no noise.
 - Don't add external requests (CSP violation risk).
