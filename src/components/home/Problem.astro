@@ -1,34 +1,31 @@
 ---
 // Section 3 of 7: Problem statement. Shows the visitor what they are dealing with.
-// The four points come from each solution's `challenge.title` in solutions.ts.
-import { problem } from "../../data/home";
-import { withBase } from "../../utils/url";
+// The four points come from each solution's `challenge.title` and `challenge.body` in solutions.ts.
+// Uses the shared CarouselSection component (top-right corner, text on left).
+import CarouselSection from './CarouselSection.astro';
+import { problem } from '../../data/home';
+import { solutions } from '../../data/solutions';
+
+const cards = solutions.map((s, i) => ({
+  index: i,
+  number: String(i + 1).padStart(2, '0'),
+  category: s.challenge.title,
+  name: s.name,
+  blurb: s.challenge.body,
+  href: `/solutions/${s.slug}/`,
+}));
 ---
 
-<section data-section="problem" class="section pt-6 md:pt-8">
-  <p data-ix="eyebrow" class="eyebrow mb-2">
-    {problem.eyebrow}
-  </p>
-  <div class="container-site">
-    <div class="problem-text">
-      <h2 class="mb-14 max-w-full text-4xl lg:text-5xl">{problem.title}</h2>
-      <p data-ix="lead" class="max-w-full text-muted">
-        {problem.lead}
-      </p>
-    </div>
-  </div>
-  <div class="challenge-viewport">
-    <ul class="challenge-stack flex flex-col gap-6">
-      {problem.points.map((point) => (
-        <li data-ix="large" class="card challenge-note">
-          <a href={withBase(point.href)} class="challenge-note__link">
-            {point.label}
-          </a>
-          <p class="challenge-note__body font-bold text-heading">
-            {point.text}
-          </p>
-        </li>
-      ))}
-    </ul>
-  </div>
-</section>
+<CarouselSection
+  corner="top-right"
+  side="left-column"
+  eyebrow={problem.eyebrow}
+  title={problem.title}
+  lead={problem.lead}
+  cards={cards}
+  sectionId="problem"
+  viewportClass="challenge-viewport"
+  stackClass="challenge-stack flex flex-col gap-6"
+  textClass="problem-text"
+  variant="problem"
+/>

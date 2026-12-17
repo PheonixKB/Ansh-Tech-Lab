@@ -1,0 +1,120 @@
+---
+// Shared carousel section component for Problem (top-right) and Solution (top-left).
+// Configured by: corner ("top-right" | "top-left"), side ("left-column" | "right-column"),
+// and the list of cards. All formulas are mirrored by x (x -> viewport width - x).
+import { withBase } from "../../utils/url";
+
+interface Card {
+  index: number;
+  number: string;
+  category: string;
+  name: string;
+  blurb: string;
+  href: string;
+}
+
+interface Props {
+  corner: "top-right" | "top-left";
+  side: "left-column" | "right-column";
+  eyebrow: string;
+  title: string;
+  lead: string;
+  linkRow?: { label: string; href: string }[];
+  cards: Card[];
+  sectionId: "problem" | "solution";
+  viewportClass: string;
+  stackClass: string;
+  textClass: string;
+  variant: "problem" | "solution";
+}
+
+const {
+  corner,
+  side,
+  eyebrow,
+  title,
+  lead,
+  linkRow,
+  cards,
+  sectionId,
+  viewportClass,
+  stackClass,
+  textClass,
+  variant,
+} = Astro.props;
+const isProblem = variant === "problem";
+const isSolution = variant === "solution";
+const isBig = true; // CSS handles responsive via media queries
+---
+
+<section
+  data-section={sectionId}
+  class={`section ${isSolution ? "bg-alt" : ""}`}
+>
+  <p data-ix="eyebrow" class="eyebrow">
+    {eyebrow}
+  </p>
+  <div class="container-site">
+    <div class={textClass}>
+      <h2 class="mb-14 max-w-full text-4xl lg:text-5xl">{title}</h2>
+      <p data-ix="lead" class="max-w-full text-muted">
+        {lead}
+      </p>
+      {linkRow && (
+        <ul
+          data-ix="small"
+          class="mb-12 flex flex-nowrap gap-x-4 justify-start"
+        >
+          {linkRow.map((link) => (
+            <li>
+              <a
+                href={withBase(link.href)}
+                class="font-bold text-accent-text underline underline-offset-4"
+              >
+                {link.label} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+  <div class={viewportClass}>
+    <ul class={stackClass} role="list">
+      {cards.map((card) => (
+        <li
+          data-ix="large"
+          class={`card ${isProblem ? "challenge-note" : "solution-note"}`}
+        >
+          {isProblem ? (
+            // Problem card: only title (category) and sentence (blurb)
+            <>
+              <h3 class="challenge-note__link">{card.category}</h3>
+              <p class="challenge-note__body">{card.blurb}</p>
+            </>
+          ) : (
+            // Solution card: number + category, product name, blurb, Explore link
+            <>
+              <a href={withBase(card.href)} class="solution-note__link">
+                <span class="solution-note__index" aria-hidden="true">
+                  {card.number}
+                </span>
+                <span class="solution-note__category">{card.category}</span>
+              </a>
+              <h3 class="solution-note__name">
+                <a
+                  href={withBase(card.href)}
+                  class="after:absolute after:inset-0 focus-visible:outline-offset-8"
+                >
+                  {card.name}
+                </a>
+              </h3>
+              <p class="solution-note__body">{card.blurb}</p>
+              <p class="solution-note__cta">Explore solution ↗</p>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

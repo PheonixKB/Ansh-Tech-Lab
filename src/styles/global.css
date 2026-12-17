@@ -77,6 +77,12 @@
   --reticle-ring-outer: 290;
   --reticle-size-ref: 1900px;
   --reticle-clearance: 24px;
+  /* Problem carousel rest gap: distance from the clip top (the
+     header's bottom edge at BIG, the lead's bottom at SMALL) to
+     the first slot's top at rest. One spacing step (1rem). The
+     clip itself stays at the clip top: exiting cards still
+     disappear there, above the rest gap. Read by animations.ts. */
+  --challenge-rest-gap: 16px;
   --reticle-ring-radius: calc(
     var(--reticle-ring-outer) / 600 * var(--reticle-hero-size) *
       var(--reticle-proof-scale) * 100vw / var(--reticle-size-ref)
@@ -382,6 +388,75 @@
       padding-bottom: 0;
     }
     .challenge-note {
+      position: relative;
+      top: auto;
+      min-height: 0;
+    }
+  }
+
+  /* Solution note (staged carousel card): bordered box like challenge-note,
+     but with number+category on one line, name, blurb, and CTA link.
+     Content left-aligned inside the card. */
+  .solution-note {
+    border: 1px solid var(--color-line-strong);
+    background-color: var(--color-page);
+    padding: 1.25rem;
+  }
+  .solution-note::before {
+    display: none;
+  }
+  .solution-note__link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--color-accent-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .solution-note__index {
+    width: 2ch;
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+  .solution-note__category {
+    color: var(--color-accent-text);
+  }
+  .solution-note__name {
+    margin-bottom: 0.375rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-heading);
+  }
+  .solution-note__name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .solution-note__name a:hover {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .solution-note__body {
+    margin-bottom: 0.75rem;
+    color: var(--color-muted);
+    line-height: 1.5;
+  }
+  .solution-note__cta {
+    margin-top: auto;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-accent-text);
+  }
+  .solution-note__cta:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .solution-note {
       position: relative;
       top: auto;
       min-height: 0;
@@ -898,9 +973,7 @@
   padding-left: 1rem;
 }
 @media (min-width: 1024px) {
-  .hero-stage:not(.is-staged)
-    > [data-section="problem"]
-    [data-ix="eyebrow"] {
+  .hero-stage:not(.is-staged) > [data-section="problem"] [data-ix="eyebrow"] {
     padding-left: max(1.5rem, calc((100vw - 1100px) / 2 + 1.5rem));
   }
 }
@@ -935,8 +1008,13 @@
    pinned section while the card viewport owns the remaining area.
    BIG widths split the row (34vw text / cards from 47vw); SMALL
    widths stack the cards below the lead. The viewport clips the
-   carousel at the section edges (header bottom at BIG, the lead's
-   bottom at SMALL via --challenge-clip-top, set from JS). */
+   carousel at the top (header bottom at BIG, the lead's bottom
+   at SMALL via --challenge-clip-top, set from JS) and at the
+   right (the viewport edge, so the entering card never makes a
+   horizontal scrollbar). Its LEFT edge extends to the viewport's
+   left edge: card 1's left edge sits exactly at the cards' column
+   left, so a clip there would trim its 1px left border. The
+   column offset itself moves to the stack's margin-left. */
 .home-page:has(.hero-stage.is-staged) [data-section="problem"] {
   justify-content: flex-start;
 }
@@ -944,6 +1022,7 @@
   [data-section="problem"]
   .challenge-viewport {
   position: absolute;
+  left: 0;
   right: 0;
   bottom: 0;
   margin-top: 0;
@@ -954,22 +1033,13 @@
   .home-page:has(.hero-stage.is-staged)
     [data-section="problem"]
     .challenge-viewport {
-    left: 1rem;
     top: var(--challenge-clip-top, 0px);
-  }
-}
-@media (min-width: 1024px) and (max-width: 1199.98px) {
-  .home-page:has(.hero-stage.is-staged)
-    [data-section="problem"]
-    .challenge-viewport {
-    left: 1.5rem;
   }
 }
 @media (min-width: 1200px) {
   .home-page:has(.hero-stage.is-staged)
     [data-section="problem"]
     .challenge-viewport {
-    left: 47vw;
     top: 0;
   }
   .home-page:has(.hero-stage.is-staged)
@@ -988,14 +1058,52 @@
   [data-section="problem"]
   .challenge-stack {
   width: var(--challenge-card-width, 100%);
+  /* Column left edge (the clip box itself extends to the viewport
+     left edge; see .challenge-viewport above). JS overrides with
+     a device-pixel-snapped value via inline margin-left. The
+     margin-top is the rest gap: at rest the first slot sits one
+     spacing step below the clip top, while exiting cards still
+     clip exactly at the clip top above it. */
   margin: 0;
+  margin-left: 1rem;
+  margin-top: var(--challenge-rest-gap, 16px);
   padding-bottom: 0;
+}
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="problem"]
+    .challenge-stack {
+    margin-left: 1.5rem;
+  }
+}
+@media (min-width: 1200px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="problem"]
+    .challenge-stack {
+    margin-left: 47vw;
+  }
 }
 .home-page:has(.hero-stage.is-staged) [data-section="problem"] .challenge-note {
   position: relative;
   top: auto;
   width: 100%;
   margin-inline: 0;
+}
+/* Problem card title (category): a heading, no link/action. */
+.home-page:has(.hero-stage.is-staged)
+  [data-section="problem"]
+  .challenge-note__title {
+  margin-bottom: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-heading);
+}
+.home-page:has(.hero-stage.is-staged)
+  [data-section="problem"]
+  .challenge-note__body {
+  color: var(--color-muted);
+  line-height: 1.5;
 }
 
 /* Keep the problem lead clear of the reticle in the top-right
@@ -1012,6 +1120,146 @@
 .home-page:has(.hero-stage.is-staged) [data-section="solution"] {
   background-color: transparent;
   position: relative;
+}
+
+/* Solution staged layout (mirrored from Problem): reticle at top-left
+   corner, text column on the right (right-aligned, ~66% vw left edge),
+   cards on the left riding the ring arc. */
+.home-page:has(.hero-stage.is-staged) [data-section="solution"] {
+  justify-content: flex-start;
+}
+.home-page:has(.hero-stage.is-staged)
+  [data-section="solution"]
+  .solution-viewport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin-top: 0;
+  overflow: clip;
+  z-index: 15;
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-viewport {
+    top: var(--solution-clip-top, 0px);
+  }
+}
+@media (min-width: 1200px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-viewport {
+    top: 0;
+  }
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    > .container-site {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-text {
+    width: calc(30vw - 1.5rem);
+    margin-left: 2rem;
+    text-align: left;
+    max-width: 30ch;
+  }
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-text
+    h2 {
+    max-width: 26ch;
+  }
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-text
+    ul[data-ix="small"] {
+    justify-content: flex-end;
+  }
+}
+.home-page:has(.hero-stage.is-staged)
+  [data-section="solution"]
+  .solution-stack {
+  width: var(--solution-card-width, 100%);
+  /* Column right edge at ring + clearance; left edge at ~66% vw.
+     JS overrides with device-pixel-snapped value via inline margin-left.
+     margin-top is the rest gap: first slot sits one spacing step below
+     the clip top, while exiting cards still clip exactly at the clip top. */
+  margin: 0;
+  margin-right: 1rem;
+  margin-top: var(--challenge-rest-gap, 16px);
+  padding-bottom: 0;
+}
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-text {
+    width: calc(30vw - 1.5rem);
+    margin-left: 2rem;
+    text-align: left;
+    max-width: 30ch;
+  }
+}
+@media (min-width: 1200px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-stack {
+    margin-right: calc(100% - 66vw);
+  }
+}
+.home-page:has(.hero-stage.is-staged) [data-section="solution"] .solution-note {
+  position: relative;
+  top: auto;
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* Keep the solution lead clear of the reticle in the top-left
+   corner while it is on screen. */
+.home-page:has(.hero-stage.is-staged)
+  [data-section="solution"]
+  [data-ix="lead"] {
+  max-width: 60ch;
+  margin-left: auto;
+}
+
+/* Solution eyebrow, staged: top-RIGHT corner of the section
+   (opposite the reticle at top-left). Right edge at page right
+   padding, same y as other eyebrows. Positioned absolutely within
+   the section (which is position: relative). */
+.home-page:has(.hero-stage.is-staged)
+  [data-section="solution"]
+  [data-ix="eyebrow"] {
+  position: absolute;
+  left: auto;
+  right: 1rem;
+  top: 1.5rem;
+  z-index: 15;
+  text-align: right;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+@media (min-width: 1024px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    [data-ix="eyebrow"] {
+    right: 1.5rem;
+  }
+}
+
+/* Hand-off swipe masks (staged only): solution text swipes up into
+   place inside its blocks. The staged rules below override this. */
+.home-page:has(.hero-stage.is-staged) [data-section="solution"] h2,
+.home-page:has(.hero-stage.is-staged)
+  [data-section="solution"]
+  [data-ix="eyebrow"],
+.home-page:has(.hero-stage.is-staged)
+  [data-section="solution"]
+  [data-ix="lead"] {
+  overflow: hidden;
 }
 
 /* Fixed layer container - added by JS, not CSS */
@@ -1050,8 +1298,225 @@
   background-color: var(--color-alt);
   opacity: 0;
 }
+
+/* Partners 3D ring. The ring is decorative; the semantic list is the
+   grid. Panels are positioned by JS (CSSOM), never inline markup. */
+[data-partners-ring][data-hidden] {
+  display: none;
+}
+[data-partners-grid][data-hidden] {
+  display: none;
+}
+[data-partners-toggle][data-hidden] {
+  display: none;
+}
+[data-partners-ring] {
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+}
+[data-partners-stage] {
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+}
+[data-partners-entry] {
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+}
+[data-partner-panel] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-left: calc(var(--panel-w, 220px) / -2);
+  margin-top: calc(var(--panel-h, 140px) / -2);
+  backface-visibility: visible;
+  /* Panels facing away still show a dimmed face (decorative). */
+  will-change: transform, opacity;
+}
+
 .home-page:has(.hero-stage.is-staged) [data-section] {
   background-color: transparent;
+}
+
+/* Partners marquee. Card surface/border use tokens (no hex). The
+   track loops via GSAP (xPercent -50); fisheye scale is applied per
+   card by the component script (transform only). */
+[data-partners-track][data-hidden],
+[data-partners-toggle][data-hidden] {
+  display: none;
+}
+/* Accessible semantic list while the marquee is the visual: visually
+   hidden but still exposed to screen readers. */
+[data-partners-grid][data-sr-only] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* ---- 3D cylinder partners carousel ---------------------------------- */
+/* The carousel spans the full viewport width with its focal point at
+   the centre of the screen. overflow-x: clip on the marquee stops
+   horizontal page scroll; overflow-y: visible keeps cards from being
+   clipped at top/bottom. Edge fade pseudo-elements enter/leave gently
+   without clipping vertical extent. */
+.partner-marquee {
+  position: relative;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.partner-marquee::before,
+.partner-marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  pointer-events: none;
+  z-index: 2;
+}
+.partner-marquee::before {
+  left: 0;
+  background: linear-gradient(to right, var(--color-page), transparent);
+}
+.partner-marquee::after {
+  right: 0;
+  background: linear-gradient(to left, var(--color-page), transparent);
+}
+.partner-ring {
+  position: relative;
+  /* Tall enough for the largest (boosted) chip plus 96px clearance. */
+  min-height: clamp(150px, 28vh, 320px);
+  perspective: var(--camera-perspective, 1100px);
+  perspective-origin: 50% 50%;
+}
+.partner-stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+}
+.partner-entry {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+}
+.partner-track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: max-content;
+  height: 100%;
+  transform: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+/* Chips: white card, thin border, dark text, soft shadow (tokens).
+   The script owns transform (translate3d/scale/rotateY) and opacity.
+   No card vanishes edge-on: min opacity 0.45 enforced by the script. */
+.partner-card {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 14rem;
+  min-height: 7rem;
+  padding: 1rem 1.5rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 14px;
+  background-color: var(--color-surface);
+  transform-origin: 50% 50%;
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--color-text) 12%, transparent);
+  will-change: transform, opacity;
+}
+.partner-card__logo {
+  max-width: 100%;
+  max-height: 3.5rem;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.partner-card__name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-heading);
+  text-align: center;
+}
+.partner-toggle {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background-color: var(--color-page);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+}
+.partner-toggle:hover {
+  background-color: var(--color-accent-10);
+}
+.partner-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* Mobile: smaller cards, smaller R, fewer visible cards. */
+@media (max-width: 767px) {
+  .partner-ring {
+    min-height: clamp(120px, 26vh, 260px);
+  }
+  .partner-card {
+    min-width: 10rem;
+    min-height: 5.5rem;
+    padding: 0.75rem 1.25rem;
+  }
+  .partner-track {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .partner-track {
+    transition: none;
+  }
+  .partner-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Hide the visual track in non-marquee mode (static grid shows instead). */
+.partner-marquee [data-partners-track][data-hidden] {
+  display: none;
+}
+/* Hide the static grid in marquee mode (accessible tree keeps it). */
+.partner-marquee [data-partners-grid][data-sr-only] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Duplicate wave-path remnants (no longer used by cylinder carousel). */
+.partner-marquee__wave-path {
+  display: none;
 }
 
 /* Problem/Solution eyebrows, unstaged: in normal flow above the
@@ -1069,17 +1534,13 @@
   }
 }
 
-/* Problem and Solution eyebrows, staged: top-left corner of their
-   section, aligned with the header logo's left edge (same tokens
-   as the proof eyebrow) and 1.5rem below the section top, which
-   sits at the header's bottom edge while pinned. Unstaged they
-   stay in normal flow above the heading. The staged problem
-   section's top padding (below) keeps >=16px clear of the H2. */
+/* Problem eyebrow, staged: top-left corner of the section,
+   aligned with the header logo's left edge and 1.5rem below the
+   section top (which sits at the header's bottom edge while pinned).
+   The staged problem section's top padding keeps >=16px clear of
+   the H2. Unstaged it stays in normal flow above the heading. */
 .home-page:has(.hero-stage.is-staged)
   [data-section="problem"]
-  [data-ix="eyebrow"],
-.home-page:has(.hero-stage.is-staged)
-  [data-section="solution"]
   [data-ix="eyebrow"] {
   position: absolute;
   left: 1rem;
@@ -1091,9 +1552,6 @@
 @media (min-width: 1024px) {
   .home-page:has(.hero-stage.is-staged)
     [data-section="problem"]
-    [data-ix="eyebrow"],
-  .home-page:has(.hero-stage.is-staged)
-    [data-section="solution"]
     [data-ix="eyebrow"] {
     left: 1.5rem;
   }

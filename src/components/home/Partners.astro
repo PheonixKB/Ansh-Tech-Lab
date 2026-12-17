@@ -1,0 +1,335 @@
+---
+// Section 6 of 8: Trusted contributors & partners.
+//
+// 3D cylinder carousel: chips travel inside a cylinder seen from the
+// front. The centre chip is largest/opaque/sharp; chips moving away
+// shrink, fade and rotateY away, as if curving around the back of the
+// cylinder. Ring parameters live in src/scripts/partners-carousel.ts
+// (CAR_RADIUS, THETA_MAX, CAR_SPEED, scale/opacity ranges).
+//
+// Security (security.md 5, 6.4, 6.6): a tile shows an  only when
+// data/partners.ts has logoApproved true AND the sanitized local file
+// exists in public/partners/ (admin-provided, metadata stripped).
+// Otherwise it shows the name as text. No image is copied from or
+// hotlinked to the live site. Partner names and any logos need the
+// admins' written approval (Harsh Panchal, Jay Makwana); INTERPOL needs
+// written permission in particular.
+//
+// Fallbacks (reduced motion, no JS, <768px, short screens): a static
+// responsive grid of the same tiles, all visible, no rotation, no pin.
+// Duplicate copies in the rotation set are aria-hidden + tabindex -1.
+import { visiblePartners } from "../../data/partners";
+import { partners } from "../../data/home";
+
+// A tile renders an approved, locally-present logo as an  (alt =
+// the name exactly), otherwise the organisation's name as text.
+// Logos live in public/partners/ and are supplied + metadata-stripped
+// by the admins; logoApproved stays false until then (security.md 6.4).
+const tileSrc = (p: (typeof visiblePartners)[number]) =>
+  p.logoApproved && p.logo ? "/partners/" + p.logo : "";
+const tileName = (p: (typeof visiblePartners)[number]) => p.name;
+const set = visiblePartners.map((partner) => ({
+  src: tileSrc(partner),
+  name: tileName(partner),
+}));
+// Three repeats of the set: the rotation track always has a full arc,
+// and the extra copies carry aria-hidden + tabindex="-1" so assistive
+// technology reads each partner exactly once.
+const rotationSet = [...set, ...set, ...set].map((tile, index) => ({
+  ...tile,
+  ariaHidden: index >= set.length,
+  tabIndex: index >= set.length ? -1 : 0,
+}));
+---
+
+<section data-section="partners" class="section bg-alt scroll-mt-20">
+  <div class="container-site">
+    <p data-ix="eyebrow" class="eyebrow">
+      {partners.eyebrow}
+    </p>
+    <h2 class="mb-12 max-w-3xl uppercase" data-ix="title">
+      {partners.title}
+    </h2>
+
+    <div class="partner-marquee relative">
+      <!-- Semantic list: one li per visible partner, in data order. -->
+      <ul
+        data-partners-grid
+        class="relative mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-4"
+      >
+        {set.map((tile) => (
+          <li data-partner-tile class="partner-card">
+            {tile.src ? (
+              <img
+                src={tile.src}
+                alt={tile.name}
+                class="partner-card__logo"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="partner-card__name">{tile.name}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <!--
+        Visual carousel: chips travel inside a cylinder seen from the
+        front (perspective + preserve-3d on .partner-stage). The track
+        holds three repeats of the set so the arc is always full. The
+        clone sets are aria-hidden and duplicates carry tabindex="-1";
+        assistive tech reads each partner exactly once. The script
+        recomputes each chip's translate3d/scale/rotateY/opacity every
+        frame from the accumulated arc distance.
+      -->
+      <div class="partner-ring" data-partners-ring>
+        <div data-partners-stage class="partner-stage" data-3d-stage>
+          <div data-partners-entry class="partner-entry">
+            <div
+              data-partners-track
+              class="partner-track"
+              aria-hidden="true"
+              data-rotation-set="true"
+            >
+              {rotationSet.map((tile) => (
+                <div
+                  data-partner-card
+                  class="partner-card"
+                  aria-hidden={tile.ariaHidden ? "true" : undefined}
+                  tabindex={tile.tabIndex === 0 ? undefined : -1}
+                >
+                  {tile.src ? (
+                    <img
+                      src={tile.src}
+                      alt={tile.name}
+                      class="partner-card__logo"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span class="partner-card__name">{tile.name}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause/Play toggle: accessible name matches /marquee|rotation/i. -->
+      <button data-partners-toggle class="partner-toggle" aria-pressed="false">
+        Pause rotation
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from "gsap";
+  import {
+    initCarousel,
+    desktopConfig,
+    mobileConfig,
+    snapPx,
+  } from "../../scripts/partners-carousel";
+
+  const MARQUEE_MIN_WIDTH = 768;
+  const SHORT_MIN_HEIGHT = 600;
+
+  const setup = () => {
+    const section = document.querySelector<HTMLElement>(
+      '[data-section="partners"]',
+    );
+    if (!section) return;
+
+    const track = section.querySelector<HTMLElement>("[data-partners-track]");
+    const grid = section.querySelector<HTMLElement>("[data-partners-grid]");
+    const stage = section.querySelector<HTMLElement>("[data-partners-stage]");
+    const toggle = section.querySelector<HTMLElement>("[data-partners-toggle]");
+    if (!track || !grid || !stage || !toggle) return;
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const marqueeMode =
+      !reduce &&
+      window.innerWidth >= MARQUEE_MIN_WIDTH &&
+      window.innerHeight >= SHORT_MIN_HEIGHT;
+
+    if (!marqueeMode) {
+      track.setAttribute("data-hidden", "");
+      grid?.removeAttribute("data-hidden");
+      toggle.style.display = "none";
+      return;
+    }
+
+    grid?.setAttribute("data-sr-only", "");
+    toggle.style.display = "";
+
+    const cards = gsap.utils.toArray<HTMLElement>(
+      track.querySelectorAll("[data-partner-card]"),
+    );
+    if (cards.length === 0) return;
+
+    // Set perspective on the stage container (no inline style; use class).
+    stage.style.perspectiveOrigin = "50% 50%";
+    stage.style.transformStyle = "preserve-3d";
+
+    let api: any = null;
+    let resizeTimer: number | undefined;
+
+    const getConfig = () => {
+      const w = window.innerWidth;
+      return w >= 768 ? desktopConfig(w) : mobileConfig(w);
+    };
+
+    const applyStates = (states: any[]) => {
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const s = states[i];
+        if (!s.visible) {
+          card.style.visibility = "hidden";
+          card.dataset.scale = "0";
+          continue;
+        }
+        card.style.visibility = "visible";
+        card.dataset.scale = String(Math.round(s.scale * 1000) / 1000);
+        card.style.transform = `translate3d(${snapPx(s.x)}px, 0, ${snapPx(s.z)}px) rotateY(${Math.round(s.rotateY * 10) / 10}deg) scale(${Math.round(s.scale * 1000) / 1000})`;
+        card.style.opacity = String(Math.round(s.opacity * 1000) / 1000);
+      }
+    };
+
+    api = initCarousel(track, cards, getConfig, applyStates);
+
+    // Test hook for Playwright tests.
+    (window as unknown as { partnersDebug?: unknown }).partnersDebug = {
+      loopS: 60,
+      get paused() {
+        return api.isPaused();
+      },
+      get cardCount() {
+        return cards.length;
+      },
+      get isMarquee() {
+        return marqueeMode;
+      },
+      get phase() {
+        return 0;
+      },
+      get setPeriod() {
+        return 0;
+      },
+      get perChipDistance() {
+        return 0;
+      },
+      get visibleHalfWidth() {
+        return window.innerWidth / 2;
+      },
+      get cylinder() {
+        return api.config;
+      },
+    };
+
+    // Pause/resume controls.
+    let userPaused = false;
+    let offScreen = false; // IntersectionObserver corrects this asynchronously
+    const setPaused = (p: boolean) => {
+      if (api?.isPaused() === p) return;
+      api?.toggle();
+      track.dataset.paused = String(p);
+    };
+
+    track.addEventListener("pointerenter", () => setPaused(true));
+    track.addEventListener("pointerleave", () =>
+      setPaused(userPaused || offScreen || document.hidden),
+    );
+    track.addEventListener("focusin", () => setPaused(true));
+    track.addEventListener("focusout", () =>
+      setPaused(userPaused || offScreen || document.hidden),
+    );
+    toggle.addEventListener("click", () => {
+      userPaused = !userPaused;
+      toggle.setAttribute("aria-pressed", String(userPaused));
+      setPaused(userPaused || offScreen || document.hidden);
+    });
+    toggle.addEventListener("keydown", (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        userPaused = !userPaused;
+        toggle.setAttribute("aria-pressed", String(userPaused));
+        setPaused(userPaused || offScreen || document.hidden);
+      }
+    });
+    document.addEventListener("visibilitychange", () =>
+      setPaused(document.hidden || userPaused || offScreen),
+    );
+
+    let ioInitialized = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (!ioInitialized) {
+          ioInitialized = true;
+          offScreen = !entry.isIntersecting;
+          return;
+        }
+        offScreen = !entry.isIntersecting;
+        setPaused(userPaused || offScreen || document.hidden);
+      },
+      { threshold: 0 },
+    );
+    io.observe(section);
+
+    window.addEventListener("resize", () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        api?.update();
+      }, 100);
+    });
+
+    document.fonts?.ready
+      .then(() => {
+        api?.update();
+      })
+      .catch(() => {
+        api?.update();
+      });
+  };
+
+  const boot = () => {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", setup, { once: true });
+    } else {
+      setup();
+    }
+  };
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(boot).catch(boot);
+  } else {
+    boot();
+  }
+</script>
+
+<style>
+  /* Edge fade: soft gradient mask on left and right so cards enter/leave gently. */
+  .partner-marquee::before,
+  .partner-marquee::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 60px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .partner-marquee::before {
+    left: 0;
+    background: linear-gradient(to right, var(--color-page), transparent);
+  }
+  .partner-marquee::after {
+    right: 0;
+    background: linear-gradient(to left, var(--color-page), transparent);
+  }
+</style>

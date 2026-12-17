@@ -106,7 +106,7 @@ src/
     DemoForm.astro
     home/            # Home sections, in page order
       HomeHero.astro  SocialProof.astro  Problem.astro  SolutionValue.astro
-      HowItWorks.astro  Faq.astro  FinalCta.astro
+      HowItWorks.astro  Partners.astro  Faq.astro  FinalCta.astro
 scripts/
   animations.ts      # GSAP setup
 astro.config.mjs     # Vite + Tailwind + sitemap integration
@@ -123,7 +123,9 @@ package.json         # Dependencies and scripts
 - `security.txt` contact address
 - Public repo vs private hosting decision
 
-**Home page order:** Hero, Social proof, Problem, Solution/value, How it works, FAQs, CTA (`src/pages/index.astro`; spec in `design.md` 7.1).
+**Home page order:** Hero, Social proof, Problem, Solution/value, How it works, Partners & contributors, FAQs, CTA (`src/pages/index.astro`; spec in `design.md` 7.1). Eyebrow numbers: proof 01, problem 02, solution 03, how 04, partners 05, FAQ 06. The partners section is a horizontal marquee (seamless loop, fisheye scale, Pause/Play) with a single semantic list; it is a pinned hold when it fits and shows a static grid fallback under 768px / reduced motion / short screens. Partner names and logos need written admin approval; INTERPOL is hidden until enabled (see `src/data/partners.ts`).
+
+**Problem copy (draft):** the Problem heading/lead (`src/data/home.ts` `problem`) and the four cards' pain-point title/text (`solutions[].challenge`, read in solutions order) are DRAFT pending admin approval — `TODO(content)` markers in both data files; do not merge to main until approved. The cards name the challenge each solution addresses, not the product name.
 
 **Home reticle journey (staged scroll only):** one fixed `TargetScope` layer. Centre travels hero right-centre → proof bottom-right (visual 2.2x) → problem top-right under the header (scale/opacity ease to 2.0x / 0.5x during the travel, glued 1:1 to the proof/problem boundary via a GSAP ticker `quickSetter`) → along the top edge to the solution top-left corner → leaves with the page and fades out before How It Works. Fully reversible (pure function of scroll). Proof eyebrow sits in the top-left corner of the proof stage in staged mode; in flow above the H1 otherwise. Fallbacks (mobile <768px, short screens, reduced motion, no JS): no staging, reticle only in the hero.
 

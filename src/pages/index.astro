@@ -1,13 +1,16 @@
 ---
-// Home: seven sections in the "perfect landing page" order.
+// Home: eight sections in the landing order.
 // Content lives in src/data/home.ts; each section is a component in src/components/home/.
-// To reorder or remove a section, change the list below. See design.md section 7.1.
+// Order: hero, social-proof, problem, solution, how-it-works, partners, faq, cta.
+// Eyebrow numbers: proof 01, problem 02, solution 03, how it works 04,
+// partners 05, FAQ 06.
 import Layout from "../layouts/Layout.astro";
 import HomeHero from "../components/home/HomeHero.astro";
 import SocialProof from "../components/home/SocialProof.astro";
 import Problem from "../components/home/Problem.astro";
 import SolutionValue from "../components/home/SolutionValue.astro";
 import HowItWorks from "../components/home/HowItWorks.astro";
+import Partners from "../components/home/Partners.astro";
 import Faq from "../components/home/Faq.astro";
 import FinalCta from "../components/home/FinalCta.astro";
 ---
@@ -25,6 +28,7 @@ import FinalCta from "../components/home/FinalCta.astro";
     </div>
     <SolutionValue />
     <HowItWorks />
+    <Partners />
     <Faq />
     <FinalCta />
   </div>

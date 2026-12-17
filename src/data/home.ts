@@ -2,8 +2,11 @@ import { solutions } from "./solutions";
 
 /*
   Home page content, in the order the sections appear on the page.
-  Section order follows the "perfect landing page" structure:
-    Hero > Social proof > Problem > Solution / value > How it works > FAQs > CTA
+  Section order follows the landing structure:
+    Hero > Social proof > Problem > Solution / value > How it works >
+    Partners & contributors > FAQs > CTA
+  Eyebrow numbers: proof 01, problem 02, solution 03, how it works 04,
+  partners 05, FAQ 06.
   Every line here is taken from design.md, idea.md or solutions.ts. Nothing is invented.
   Do not add statistics, testimonials, logos or certifications until the admins approve them
   (AGENTS.md hard rule 2).
@@ -39,14 +42,16 @@ export const socialProof = {
   ],
 };
 
+// TODO(content): DRAFT copy pending admin approval. Do not merge to main
+// until the admins approve this wording (AGENTS.md hard rule 2).
 export const problem = {
   eyebrow: "02 / The challenge",
-  title: "Fragmented digital traces slow investigations down.",
-  lead: "Relevant information rarely lives in one place. Investigators and security teams need to move beyond isolated signals to understand how sources, entities and activity connect.",
+  title: "Digital evidence rarely sits in one place.",
+  lead: "Investigators work across open sources, captured devices, field scenes and encrypted channels. Each one needs its own method before anything can be connected.",
   // One pain point per solution, read straight from solutions.ts so the two never drift apart.
   points: solutions.map((s) => ({
-    label: s.name,
-    text: s.challenge.title,
+    label: s.challenge.title,
+    text: s.challenge.body,
     href: `/solutions/${s.slug}/`,
   })),
 };
@@ -81,10 +86,23 @@ export const howItWorks = {
   ],
 };
 
+// TODO(content): DRAFT pending admin approval. The partner names and any
+// logos need written approval from Harsh Panchal and Jay Makwana (see
+// data/partners.ts and security.md section 6.6 / section 12 item 4).
+// No lead paragraph exists on the live page; this safety note states the
+// approval rule only and carries no claims about the partners.
+export const partners = {
+  eyebrow: "05 / Contributors & partners",
+  title: "Trusted contributors & partners",
+  lead: "Partners and contributors, not customers or deployments. Names appear with written permission; logos only where an admin has approved them in writing and the sanitized file is local.",
+};
+
+// TODO(content): deployment options, report types, training, support and pricing questions
+// need facts from the company (design.md section 12, items 5). Add them here once supplied.
 // TODO(content): deployment options, report types, training, support and pricing questions
 // need facts from the company (design.md section 12, items 5). Add them here once supplied.
 export const faqs = {
-  eyebrow: "05 / Questions",
+  eyebrow: "06 / Questions",
   title: "Questions teams ask before a demo.",
   items: [
     {

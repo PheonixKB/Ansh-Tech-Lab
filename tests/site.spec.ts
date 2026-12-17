@@ -1,6 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+import { problem } from "../src/data/home";
+import { solutions } from "../src/data/solutions";
 
 const paths = [
   "/",
@@ -104,7 +106,7 @@ test("contact form fields accept input and can be cleared", async ({
   await expect(clearMessage).toBeHidden();
 });
 
-test("home page follows the seven-section landing structure", async ({
+test("home page follows the eight-section landing structure", async ({
   page,
 }) => {
   await page.goto("/");
@@ -117,17 +119,155 @@ test("home page follows the seven-section landing structure", async ({
     "problem",
     "solution",
     "how-it-works",
+    "partners",
     "faq",
     "cta",
   ]);
+  // Eyebrow numbers: proof 01, problem 02, solution 03, how 04,
+  // partners 05, FAQ 06.
+  await expect(
+    page.locator("[data-section='social-proof'] .eyebrow"),
+  ).toContainText("01 /");
+  await expect(page.locator("[data-section='problem'] .eyebrow")).toContainText(
+    "02 /",
+  );
+  await expect(
+    page.locator("[data-section='solution'] .eyebrow"),
+  ).toContainText("03 /");
+  await expect(
+    page.locator("[data-section='how-it-works'] .eyebrow"),
+  ).toContainText("04 /");
+  await expect(
+    page.locator("[data-section='partners'] .eyebrow"),
+  ).toContainText("05 /");
+  await expect(page.locator("[data-section='faq'] .eyebrow")).toContainText(
+    "06 /",
+  );
   // Three steps in "How it works", one problem point per solution, four solution cards
   await expect(
     page.locator("[data-section='how-it-works'] [data-step]"),
   ).toHaveCount(3);
   await expect(page.locator("[data-section='problem'] li")).toHaveCount(4);
-  await expect(page.locator("[data-section='solution'] article")).toHaveCount(
-    4,
+  // Solution cards are the .solution-note cards (4); the audience links
+  // are a separate list and not counted here.
+  await expect(
+    page.locator("[data-section='solution'] .solution-note"),
+  ).toHaveCount(4);
+});
+
+test("partners section: 7 tiles, INTERPOL hidden, no images until approved", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const section = page.locator("[data-section='partners']");
+  await expect(section.locator("h2")).toHaveText(
+    "Trusted contributors & partners",
   );
+  // The accessible semantic list has one tile per visible partner (7;
+  // INTERPOL showName false). In marquee mode this list is visually
+  // hidden but still in the a11y tree.
+  const tiles = section.locator("[data-partner-tile]");
+  await expect(tiles).toHaveCount(7);
+  const names = await tiles.evaluateAll((els) =>
+    els.map((el) => el.textContent?.trim() ?? ""),
+  );
+  expect(names).toEqual([
+    "NFSU",
+    "COEDF",
+    "CCoE",
+    "i-hub",
+    "SIIC",
+    "DSCIwN",
+    "n-coe",
+  ]);
+  await expect(page.getByText("INTERPOL", { exact: true })).toHaveCount(0);
+  // No <img> until a logo is approved and the local file exists.
+  await expect(section.locator("img")).toHaveCount(0);
+  // No hotlink to the live site's assets or the old live logo paths in
+  // resource sources (canonical/og URLs legitimately name the domain).
+  const resources = await page.evaluate(() => {
+    const out: string[] = [];
+    document
+      .querySelectorAll("img[src],script[src],link[rel=stylesheet][href]")
+      .forEach((el) => {
+        const v = el.getAttribute("src") || el.getAttribute("href");
+        if (v) out.push(v);
+      });
+    return out;
+  });
+  for (const u of resources) {
+    expect(u).not.toContain("anshtechlabs.com/");
+    expect(u).not.toContain("images/Logo/");
+  }
+  // The marquee pause button is present (marquee mode) with an
+  // accessible name and aria-pressed.
+  const toggle = section.getByRole("button", { name: /marquee|rotation/i });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+});
+
+test("problem section copy: four pain-point cards from data, no product names", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const section = page.locator("[data-section='problem']");
+  // (a) Exactly 4 cards and the new H2.
+  expect(problem.title).toBe("Digital evidence rarely sits in one place.");
+  await expect(section.locator("h2")).toHaveText(problem.title);
+  await expect(section.locator("[data-ix='lead']")).toHaveText(problem.lead);
+  const cards = section.locator(".challenge-note");
+  await expect(cards).toHaveCount(4);
+  const textOf = async (loc: typeof cards) =>
+    (await loc.evaluate((el) => el.textContent ?? ""))
+      .replace(/\s+/g, " ")
+      .trim();
+  const titles: string[] = [];
+  const texts: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    // The card title is the category heading (.challenge-note__title);
+    // there is no anchor in a problem card (no product/link).
+    titles.push(await textOf(cards.nth(i).locator(".challenge-note__title")));
+    texts.push(await textOf(cards.nth(i).locator(".challenge-note__body")));
+    expect(await cards.nth(i).locator("a").count()).toBe(0);
+  }
+  // (d) Copy is read from the data files, not hard-coded in the
+  // component: DOM strings equal the data values, and the
+  // component source contains none of them.
+  expect(titles).toEqual(problem.points.map((p) => p.label));
+  expect(texts).toEqual(problem.points.map((p) => p.text));
+  const astro = readFileSync("src/components/home/Problem.astro", "utf8");
+  expect(astro).not.toContain(problem.title);
+  expect(astro).not.toContain(problem.lead);
+  for (const t of [...titles, ...texts]) expect(astro).not.toContain(t);
+  // (b) No card title equals a product name or category label.
+  const productLabels = solutions
+    .flatMap((s) => [s.name, s.category])
+    .map((w) => w.toLowerCase());
+  for (const t of titles) {
+    expect(productLabels).not.toContain(t.toLowerCase());
+  }
+  // (c) No Problem text (cards or lead) shares a run of 6+
+  // consecutive words with any Solution blurb.
+  const words = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  const shingles = (ws: string[]) => {
+    const out = new Set<string>();
+    for (let i = 0; i + 6 <= ws.length; i++)
+      out.add(ws.slice(i, i + 6).join(" "));
+    return out;
+  };
+  const blurbShingles = new Set(
+    solutions.flatMap((s) => [...shingles(words(s.blurb))]),
+  );
+  for (const t of [...texts, problem.lead]) {
+    for (const sh of shingles(words(t))) {
+      expect(blurbShingles.has(sh)).toBe(false);
+    }
+  }
 });
 
 test("the reticle artwork continues across the next four sections", async ({
@@ -182,6 +322,7 @@ test("challenge cards carousel advances and reverses on scroll", async ({
     const b = el.getBoundingClientRect();
     return {
       top: b.top + window.scrollY,
+      x: b.x,
       width: b.width,
       height: b.height,
     };
@@ -190,40 +331,36 @@ test("challenge cards carousel advances and reverses on scroll", async ({
     const b = el.getBoundingClientRect();
     return b.top + window.scrollY;
   });
-  // Staged BIG: the card viewport starts at the section top and
-  // the pre-reveal transform offsets the first card by 60px.
-  expect(Math.abs(firstNoteDoc.top - sectionDocTop - 60)).toBeLessThan(3);
+  // Belt at scroll 0: u = -S, so every card is parked at the gate
+  // fully outside the right edge (no pre-reveal in-flow offset).
+  expect(firstNoteDoc.x).toBeGreaterThanOrEqual(1280 - 1);
   await expect(notes).toHaveCount(4);
   await expect(notes.first()).toHaveCSS("position", "relative");
   await expect(notes.first()).toHaveCSS("border-top-width", "1px");
   // BIG column width at 1280px: 0.53*vw - problemRingRadius - 24.
   expect(Math.abs(firstNoteDoc.width - 250.6)).toBeLessThan(4);
-  expect(Math.abs(firstNoteDoc.height - 210)).toBeLessThan(3);
+  // Card height is content-driven (min-height 210px). After the
+  // problem-card redesign the link/CTA block is gone, so the first
+  // card sits at its content height (210–260px); the belt pitch
+  // re-measures from the tallest card.
+  expect(firstNoteDoc.height).toBeGreaterThanOrEqual(200);
+  expect(firstNoteDoc.height).toBeLessThanOrEqual(260);
   // Staged problem cards stay hidden until the problem pin
   // reveals them, so role-based link queries find nothing at
-  // scroll 0. Assert the DOM attributes directly here; the
+  // scroll 0. The current problem card structure is the category
+  // heading + sentence only (no number/product name/Explore link;
+  // see the problem-card redesign), so assert there is no anchor and
+  // the card exposes the category text. The
   // visible/stacked behaviour is checked after scrolling below.
-  await expect(notes.first().locator("a")).toHaveAttribute(
-    "href",
-    "/solutions/strotpragna/",
-  );
-  await expect(notes.first().locator("a")).toHaveCSS("font-size", "20px");
-  await expect(notes.first().locator("a")).toHaveCSS(
-    "justify-content",
-    "center",
-  );
-  await expect(notes.nth(1).locator("a")).toHaveAttribute(
-    "href",
-    "/solutions/dronlyzer/",
-  );
-  await expect(notes.nth(2).locator("a")).toHaveAttribute(
-    "href",
-    "/solutions/fingerprint-kit/",
-  );
-  await expect(notes.nth(3).locator("a")).toHaveAttribute(
-    "href",
-    "/solutions/lea-solutions/",
-  );
+  await expect(notes.first().locator("a")).toHaveCount(0);
+  // Category headings come from each solution's challenge title (no
+  // invented copy); the card has no anchor link.
+  const expectedTitles = solutions.map((s) => s.challenge.title);
+  for (let i = 0; i < 4; i++) {
+    await expect(notes.nth(i).locator(".challenge-note__title")).toHaveText(
+      expectedTitles[i],
+    );
+  }
 
   // Carousel: after step 1 the first card is clipped above the
   // header bottom and the second card sits in the top slot.
@@ -243,7 +380,8 @@ test("challenge cards carousel advances and reverses on scroll", async ({
   await settleAt(page, carouselStart + 0.8 * lm.vh);
   const afterStep = await cardRects();
   expect(afterStep[0].bottom).toBeLessThanOrEqual(lm.headerH + 1);
-  expect(Math.abs(afterStep[1].top - lm.headerH)).toBeLessThan(3);
+  // Belt rest gap: the top slot sits 16px below the header bottom.
+  expect(Math.abs(afterStep[1].top - (lm.headerH + 16))).toBeLessThan(3);
   expect(afterStep[1].opacity).toBe(1);
 
   // Reverse: back at the intro hold the first card is restored.
@@ -266,10 +404,12 @@ test("challenge cards carousel advances and reverses on scroll", async ({
   expect(Math.abs(boxes.eyebrow.y - boxes.section.y - 24)).toBeLessThan(2);
   const headingGap = boxes.heading.y - boxes.eyebrow.bottom;
   expect(headingGap).toBeGreaterThanOrEqual(16);
-  expect(headingGap).toBeLessThan(32);
+  // Measured staged rhythm: eyebrow at section top +24, H2 at
+  // section top +80..88 (see problem-carousel BIG layout test).
+  expect(headingGap).toBeLessThan(48);
   expect(boxes.lead.y).toBeGreaterThanOrEqual(boxes.heading.bottom);
   const reversed = await cardRects();
-  expect(Math.abs(reversed[0].top - lm.headerH)).toBeLessThan(3);
+  expect(Math.abs(reversed[0].top - (lm.headerH + 16))).toBeLessThan(3);
   expect(reversed[0].opacity).toBe(1);
   expect(reversed[1].top).toBeGreaterThan(reversed[0].top);
 
@@ -652,7 +792,8 @@ for (const size of travelSizes) {
       }[];
 
       const inRange = frames.filter(
-        (f) => f.y >= lm.stageStart + 0.72 * lm.pin1Dist - 1 && f.y <= lm.st2End,
+        (f) =>
+          f.y >= lm.stageStart + 0.72 * lm.pin1Dist - 1 && f.y <= lm.st2End,
       );
       expect(inRange.length).toBeGreaterThan(30);
 

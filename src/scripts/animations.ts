@@ -77,6 +77,9 @@ mm.add(stageQuery, () => {
   const howSection = document.querySelector<HTMLElement>(
     "[data-section='how-it-works']",
   );
+  const partnersSection = document.querySelector<HTMLElement>(
+    "[data-section='partners']",
+  );
   const faqSection = document.querySelector<HTMLElement>(
     "[data-section='faq']",
   );
@@ -94,6 +97,7 @@ mm.add(stageQuery, () => {
     !problem ||
     !solutionSection ||
     !howSection ||
+    !partnersSection ||
     !faqSection ||
     !ctaSection ||
     !reticleWrapper ||
@@ -124,6 +128,19 @@ mm.add(stageQuery, () => {
     ".challenge-viewport",
   );
   const problemStack = problem.querySelector<HTMLElement>(".challenge-stack");
+  const solutionEyebrow = solutionSection.querySelector<HTMLElement>(
+    "[data-ix='eyebrow']",
+  );
+  const solutionHeading = solutionSection.querySelector<HTMLElement>("h2");
+  const solutionLead =
+    solutionSection.querySelector<HTMLElement>("[data-ix='lead']");
+  const solutionCards = gsap.utils.toArray<HTMLElement>(
+    solutionSection.querySelectorAll("[data-ix='large']"),
+  );
+  const solutionViewport =
+    solutionSection.querySelector<HTMLElement>(".solution-viewport");
+  const solutionStack =
+    solutionSection.querySelector<HTMLElement>(".solution-stack");
 
   if (
     !proofEyebrow ||
@@ -133,7 +150,12 @@ mm.add(stageQuery, () => {
     !problemHeading ||
     !problemLead ||
     !problemViewport ||
-    !problemStack
+    !problemStack ||
+    !solutionEyebrow ||
+    !solutionHeading ||
+    !solutionLead ||
+    !solutionViewport ||
+    !solutionStack
   ) {
     return;
   }
@@ -205,6 +227,20 @@ mm.add(stageQuery, () => {
   const RING_OUTER_UNITS = cssNumber("--reticle-ring-outer", 290);
   const SIZE_REF_PX = cssNumber("--reticle-size-ref", 1900);
   const RING_CLEARANCE_PX = cssNumber("--reticle-clearance", 24);
+  // Problem carousel rest gap (one spacing step, 1rem): at rest the
+  // first slot sits this far below the clip top. Exiting cards
+  // still clip AT the clip top (the header's bottom edge at BIG),
+  // not at the rest gap. The same step is the bottom margin when
+  // counting visible slots (S): the last slot's bottom edge must
+  // end at least this far above the viewport bottom.
+  const CHALLENGE_REST_GAP_PX = cssNumber("--challenge-rest-gap", 16);
+  // Snap a CSS pixel value to whole device pixels, so 1px card
+  // borders stay 1px instead of anti-aliasing across two pixels
+  // at fractional positions (47vw columns, arc x from sqrt).
+  const snapPx = (value: number): number => {
+    const dpr = window.devicePixelRatio || 1;
+    return Math.round(value * dpr) / dpr;
+  };
 
   // The stage corner the reticle centre travels to at the proof
   // hold. One constant for every width: flip it here and the
@@ -287,12 +323,33 @@ mm.add(stageQuery, () => {
     fits: boolean;
     pin: ScrollTrigger | null;
     tl: gsap.core.Timeline | null;
+    // Optional custom pin end (a ScrollTrigger end string, or a
+    // function returning one). When set, overrides SECTION_HOLD_END
+    // for this stage.
+    pinEnd?: string | (() => string);
   }
   const holdStages: HoldStage[] = [
-    { el: solutionSection, toneAlt: true, fits: false, pin: null, tl: null },
+    {
+      el: solutionSection,
+      toneAlt: true,
+      fits: false,
+      pin: null,
+      tl: null,
+      // Solution pin: lead-in + one step per card + lead-out.
+      // The end string is a function of viewport height and card
+      // count, resolved at refresh time.
+      pinEnd: () =>
+        `+=${
+          (SOLUTION_LEAD_IN_VH +
+            SOLUTION_STEP_VH * solutionCards.length +
+            SOLUTION_LEAD_OUT_VH) *
+          window.innerHeight
+        }px`,
+    },
     { el: howSection, toneAlt: false, fits: false, pin: null, tl: null },
-    { el: faqSection, toneAlt: true, fits: false, pin: null, tl: null },
-    { el: ctaSection, toneAlt: false, fits: false, pin: null, tl: null },
+    { el: partnersSection, toneAlt: true, fits: false, pin: null, tl: null },
+    { el: faqSection, toneAlt: false, fits: false, pin: null, tl: null },
+    { el: ctaSection, toneAlt: true, fits: false, pin: null, tl: null },
   ];
   const pinnedByEl = new Map<HTMLElement, HoldStage>();
   const holdSplits: SplitText[] = [];
@@ -306,10 +363,21 @@ mm.add(stageQuery, () => {
   const FADE_EASE = (t: number) => t;
   // Hold length for section pins, same constant as pin 2 (Problem).
   const SECTION_HOLD_END = "+=100%";
-  // Problem carousel: each card step scrolls this many viewport
-  // heights. Pin 2 length = intro hold (SECTION_HOLD_END, 1vh)
-  // + N steps, set as a function end in build.
-  const STEP_VH = 0.8;
+  // Challenge carousel: each card step scrolls this many viewport
+  // heights. Target card speed ratio ~1.0-1.3 (card moves about
+  // its own height per viewport of scroll). Tunable.
+  const CHALLENGE_STEP_VH = 22;
+  // Challenge: dead-tail hold after the last card leaves (vh).
+  // Pin releases shortly after the last card exits so the next
+  // section arrives right away. Tunable.
+  const CHALLENGE_TAIL_VH = 30;
+  // Solution carousel: scroll distance per card step (vh). Target
+  // card speed ratio ~1.0-1.3. Tunable.
+  const SOLUTION_STEP_VH = 22;
+  // Solution: lead-in hold before the carousel starts (vh).
+  const SOLUTION_LEAD_IN_VH = 5;
+  // Solution: lead-out hold after the last card leaves (vh).
+  const SOLUTION_LEAD_OUT_VH = 30;
   // One pinned stage (pin 1) carries hero -> proof -> Problem.
   // Its scroll length, in viewport heights: the original 4.5vh
   // hero/proof travel (BASE_PIN_VH) plus the in-place proof ->
@@ -370,7 +438,7 @@ mm.add(stageQuery, () => {
     smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
       content: "#smooth-content",
-      smooth: 0.9,
+      smooth: 0.3,
       effects: false,
       smoothTouch: false,
       normalizeScroll: true,
@@ -591,10 +659,7 @@ mm.add(stageQuery, () => {
     }
     const noLineReveal: LineReveal = { anim: null };
     const lineSplits: SplitText[] = [];
-    const makeLineReveal = (
-      el: HTMLElement,
-      ariaAuto: boolean,
-    ): LineReveal => {
+    const makeLineReveal = (el: HTMLElement, ariaAuto: boolean): LineReveal => {
       const reveal: LineReveal = { anim: null };
       lineSplits.push(
         SplitText.create(el, {
@@ -603,25 +668,25 @@ mm.add(stageQuery, () => {
           // Paragraphs are generics (aria-label prohibited);
           // headings keep aria "auto".
           aria: ariaAuto ? "auto" : "none",
-        autoSplit: true,
-        onSplit(self) {
-          const tl = gsap.timeline({ paused: true });
-          tl.fromTo(
-            self.lines as HTMLElement[],
-            { yPercent: 115, autoAlpha: 0 },
-            {
-              yPercent: 0,
-              autoAlpha: 1,
-              duration: 0.6,
-              ease: "none",
-              stagger: 0.1,
-            },
-            0,
-          );
-          reveal.anim = tl;
-          return tl;
-        },
-      }),
+          autoSplit: true,
+          onSplit(self) {
+            const tl = gsap.timeline({ paused: true });
+            tl.fromTo(
+              self.lines as HTMLElement[],
+              { yPercent: 115, autoAlpha: 0 },
+              {
+                yPercent: 0,
+                autoAlpha: 1,
+                duration: 0.6,
+                ease: "none",
+                stagger: 0.1,
+              },
+              0,
+            );
+            reveal.anim = tl;
+            return tl;
+          },
+        }),
       );
       return reveal;
     };
@@ -648,6 +713,33 @@ mm.add(stageQuery, () => {
         body: body ? makeLineReveal(body, false) : noLineReveal,
       };
     });
+    // Solution card reveals (mirrored from Problem): titles are
+    // flex links, body text uses masked line reveals.
+    const solutionCardReveals = solutionCards.map((card) => {
+      const title = card.querySelector<HTMLElement>("a");
+      const body = card.querySelector<HTMLElement>(".note__body");
+      return {
+        title,
+        body: body ? makeLineReveal(body, false) : noLineReveal,
+      };
+    });
+    // Solution lead lines (masked line reveal, like Problem).
+    const solutionLeadReveal: LineReveal = solutionLead
+      ? makeLineReveal(solutionLead, false)
+      : noLineReveal;
+    // Solution heading and eyebrow word splits (masked word reveals).
+    const solutionSplit = SplitText.create(solutionHeading, {
+      type: "words",
+      mask: "words",
+      aria: "auto",
+    });
+    const solutionWords = solutionSplit.words as HTMLElement[];
+    const solutionEyebrowSplit = SplitText.create(solutionEyebrow, {
+      type: "words",
+      mask: "words",
+      aria: "none",
+    });
+    const solutionEyebrowWords = solutionEyebrowSplit.words as HTMLElement[];
 
     // The two timelines share targets (proof elements, reticle).
     // They are therefore NOT attached to ScrollTriggers: a
@@ -1081,26 +1173,47 @@ mm.add(stageQuery, () => {
     // bottom edge from the section top), and the card column
     // width: from the column's left edge (47vw at BIG, the logo
     // edge at SMALL) to RING_CLEARANCE_PX outside the problem
-    // hold's outer ring. Setting the width rewraps card text, so
-    // pitch/S are re-measured over a few passes (like the proof
-    // cards). The ticker below consumes only these numbers.
+    // hold's outer ring. Column left and width are snapped to
+    // whole device pixels (set as the stack's inline margin-left
+    // and --challenge-card-width) so card borders stay 1px. The
+    // clip box extends to the viewport's left edge (CSS), so the
+    // first card's left border is never at a clip boundary.
+    // Setting the width rewraps card text, so pitch/S are
+    // re-measured over a few passes (like the proof cards). The
+    // ticker below consumes only these numbers.
     let challengePitch = 234;
     let challengeVisibleCount = 3;
     let challengeCardWidth = 0;
+    let challengeCardHeight = 210;
     let challengeCardsLeft = 0;
-    let challengeOffRight = 0;
     // Arc placement: C is the reticle centre at the Problem hold
     // (top-right corner just under the header), R the outer ring
     // radius there, Rc = R + gap the circle the cards' top-right
     // corners ride. challengeTopY0 is the first slot's corner Y
-    // in viewport coords while pinned (header bottom + the card
-    // area's offset below the section top: 0 at BIG, the clip top
-    // at SMALL). challengeRestTops[j] is card j's layout top
-    // within the stack (transform-independent), so the ticker can
-    // place each corner exactly on the circle with transforms.
+    // in viewport coords while pinned: the clip top (header
+    // bottom at BIG, the clip top at SMALL) plus the rest gap.
+    // Exiting cards clip at the clip top itself, above the rest
+    // gap. challengeRestTops[j] is card j's layout top within the
+    // stack (transform-independent), so the ticker can place
+    // each corner exactly on the circle with transforms.
     let challengeRc = 0;
     let challengeTopY0 = 0;
     let challengeRestTops: number[] = [];
+
+    // Solution carousel layout (mirrored from Problem: top-left
+    // corner, cards on left, text on right). The reticle centre C
+    // is at the top-left corner just under the header. Cards ride
+    // the circle of radius Rc = R + 24px around C; each card's
+    // nearest corner to C (top-LEFT) lies on the circle, card
+    // extends to the right. Cards enter from the LEFT edge gate.
+    let solutionPitch = 234;
+    let solutionVisibleCount = 3;
+    let solutionCardWidth = 0;
+    let solutionCardHeight = 210;
+    let solutionCardsLeft = 0;
+    let solutionRc = 0;
+    let solutionTopY0 = 0;
+    let solutionRestTops: number[] = [];
     const syncChallengeLayout = () => {
       if (!stage.classList.contains("is-staged")) return;
       if (!problemViewport || !problemStack || !problemCards.length) return;
@@ -1115,11 +1228,12 @@ mm.add(stageQuery, () => {
       const problemRingRadius =
         (RING_OUTER_UNITS / 600) * metrics.reticleSize * metrics.problemScale;
       challengeRc = problemRingRadius + RING_CLEARANCE_PX;
-      challengeCardsLeft = isBig ? vw * 0.47 : logoEdge;
-      challengeCardWidth = Math.max(
-        0,
-        vw - problemRingRadius - RING_CLEARANCE_PX - challengeCardsLeft,
+      const rawCardsLeft = isBig ? vw * 0.47 : logoEdge;
+      challengeCardsLeft = snapPx(rawCardsLeft);
+      challengeCardWidth = snapPx(
+        Math.max(0, vw - problemRingRadius - RING_CLEARANCE_PX - rawCardsLeft),
       );
+      problemStack.style.marginLeft = `${challengeCardsLeft}px`;
       // SMALL clip top: the lead's bottom edge, from the section top.
       let clipTop = 0;
       if (!isBig && problemLead) {
@@ -1131,7 +1245,8 @@ mm.add(stageQuery, () => {
         }
         clipTop = top + problemLead.offsetHeight;
       }
-      challengeTopY0 = metrics.headerHeight + (isBig ? 0 : clipTop);
+      challengeTopY0 =
+        metrics.headerHeight + (isBig ? 0 : clipTop) + CHALLENGE_REST_GAP_PX;
       if (isBig) {
         problem.style.removeProperty("--challenge-clip-top");
       } else {
@@ -1148,15 +1263,21 @@ mm.add(stageQuery, () => {
           ...problemCards.map((card) => card.offsetHeight),
         );
         challengePitch = Math.max(1, cardHeight + gap);
-        const avail = Math.max(
-          0,
-          window.innerHeight - metrics.headerHeight - (isBig ? 0 : clipTop),
-        );
+        challengeCardHeight = cardHeight;
+        // Visible slots by true fit: slot j fits when its bottom
+        // edge (first slot top + j pitches + card height) ends at
+        // least one rest gap above the viewport bottom. The last
+        // slot needs no trailing pitch gap after it.
+        const fit =
+          window.innerHeight -
+          CHALLENGE_REST_GAP_PX -
+          challengeTopY0 -
+          cardHeight;
         challengeVisibleCount = Math.max(
           1,
           Math.min(
             problemCards.length,
-            Math.floor(avail / challengePitch) || 1,
+            fit < 0 ? 1 : 1 + Math.floor(fit / challengePitch),
           ),
         );
         // Layout tops within the stack (actual per-card heights
@@ -1169,10 +1290,115 @@ mm.add(stageQuery, () => {
         });
       }
       // Actual stack left edge (the stack itself carries no
-      // transform, so this excludes the cards' carousel x).
+      // transform, so this excludes the cards' carousel x),
+      // snapped to whole device pixels like the margin above.
       const stackLeft = problemStack.getBoundingClientRect().left;
-      if (Number.isFinite(stackLeft)) challengeCardsLeft = stackLeft;
-      challengeOffRight = Math.max(0, vw - challengeCardsLeft);
+      if (Number.isFinite(stackLeft)) challengeCardsLeft = snapPx(stackLeft);
+    };
+
+    // Solution carousel layout (mirrored from Problem). Measures
+    // the slot pitch, visible slots S, clip offset, and card
+    // column width/position for the top-left corner. Cards sit
+    // between the reticle ring and the text column (which is on
+    // the right at ~66% vw). The card's top-LEFT corner rides the
+    // circle radius Rc = R + 24px around C (top-left corner under
+    // header). Column right edge is at RING_CLEARANCE_PX outside
+    // the ring; column left edge is at ~66% vw (mirror of Problem's
+    // 34%). Clip top at BIG is header bottom; at SMALL it's the
+    // lead's bottom. Rest gap offsets first slot below clip top.
+    const syncSolutionLayout = () => {
+      if (!stage.classList.contains("is-staged")) return;
+      const solutionViewport =
+        solutionSection?.querySelector<HTMLElement>(".solution-viewport");
+      const solutionStack =
+        solutionSection?.querySelector<HTMLElement>(".solution-stack");
+      const solutionCards = gsap.utils.toArray<HTMLElement>(
+        solutionSection?.querySelectorAll("[data-ix='large']") || [],
+      );
+      const solutionLead =
+        solutionSection?.querySelector<HTMLElement>("[data-ix='lead']");
+      if (!solutionViewport || !solutionStack || !solutionCards.length) return;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const isBig = vw >= 1200;
+      const solutionRingRadius =
+        (RING_OUTER_UNITS / 600) * metrics.reticleSize * metrics.problemScale;
+      solutionRc = solutionRingRadius + RING_CLEARANCE_PX;
+      // Text column on the right (black box): left edge at 62% vw
+      // (about 1178px at 1900px), right edge at page right padding.
+      // Cards column on the left: cards ride the ring arc, their
+      // right edge at the top slot must stay inside the outer boundary
+      // at about 52% vw (985px at 1900px). The card width is derived
+      // from the available space between the ring + clearance and the
+      // outer boundary (52% vw), capped at ~375px, min 340px.
+      const textColumnLeft = isBig ? vw * 0.62 : 0;
+      const cardsOuterBoundary = isBig ? vw * 0.52 : vw;
+      const rawCardsRight = solutionRingRadius + RING_CLEARANCE_PX;
+      const availableWidth = cardsOuterBoundary - rawCardsRight;
+      solutionCardsLeft = snapPx(rawCardsRight);
+      solutionCardWidth = snapPx(Math.min(Math.max(340, availableWidth), 375));
+      solutionStack.style.marginLeft = `${solutionCardsLeft}px`;
+      // SMALL clip top: the lead's bottom edge, from the section top.
+      let clipTop = 0;
+      if (!isBig && solutionLead) {
+        let top = 0;
+        let node: HTMLElement | null = solutionLead;
+        while (node && node !== solutionSection) {
+          top += node.offsetTop;
+          node = node.offsetParent as HTMLElement | null;
+        }
+        clipTop = top + solutionLead.offsetHeight;
+      }
+      solutionTopY0 =
+        metrics.headerHeight + (isBig ? 0 : clipTop) + CHALLENGE_REST_GAP_PX;
+      if (isBig) {
+        solutionSection.style.removeProperty("--solution-clip-top");
+      } else {
+        solutionSection.style.setProperty(
+          "--solution-clip-top",
+          `${clipTop}px`,
+        );
+      }
+      for (let pass = 0; pass < 3; pass++) {
+        solutionSection.style.setProperty(
+          "--solution-card-width",
+          `${solutionCardWidth}px`,
+        );
+        const gap =
+          Number.parseFloat(getComputedStyle(solutionStack).rowGap) || 24;
+        const cardHeight = Math.max(
+          ...solutionCards.map((card) => card.offsetHeight),
+        );
+        solutionPitch = Math.max(1, cardHeight + gap);
+        solutionCardHeight = cardHeight;
+        // Visible slots by true fit: slot j fits when its bottom
+        // edge (first slot top + j pitches + card height) ends at
+        // least one rest gap above the viewport bottom.
+        const fit =
+          window.innerHeight -
+          CHALLENGE_REST_GAP_PX -
+          solutionTopY0 -
+          cardHeight;
+        solutionVisibleCount = Math.max(
+          1,
+          Math.min(
+            solutionCards.length,
+            fit < 0 ? 1 : 1 + Math.floor(fit / solutionPitch),
+          ),
+        );
+        // Layout tops within the stack (actual per-card heights
+        // plus the flex gap; offsetHeight ignores transforms).
+        let restTop = 0;
+        solutionRestTops = solutionCards.map((card) => {
+          const top = restTop;
+          restTop += card.offsetHeight + gap;
+          return top;
+        });
+      }
+      // Actual stack left edge (the stack itself carries no
+      // transform, so this excludes the cards' carousel x),
+      // snapped to whole device pixels like the margin above.
+      const stackLeft = solutionStack.getBoundingClientRect().left;
+      if (Number.isFinite(stackLeft)) solutionCardsLeft = snapPx(stackLeft);
     };
 
     // Re-measure everything after layout settles, then invalidate
@@ -1190,6 +1416,7 @@ mm.add(stageQuery, () => {
         metrics = measureMetrics();
         syncProofCards();
         syncChallengeLayout();
+        syncSolutionLayout();
         placeReticleWrapper();
         rebuildFadeCache();
         tl1?.invalidate();
@@ -1221,6 +1448,11 @@ mm.add(stageQuery, () => {
       gsap.set(problemEyebrow, { autoAlpha: 0 });
       gsap.set(problemWords, { autoAlpha: 0, yPercent: 115 });
       gsap.set(problemCards, { autoAlpha: 0, y: 40 });
+      // Solution start states (hidden until Problem -> Solution hand-off).
+      gsap.set(solutionEyebrow, { opacity: 0 });
+      gsap.set(solutionWords, { autoAlpha: 0, yPercent: 115 });
+      gsap.set(solutionEyebrowWords, { autoAlpha: 0, yPercent: 115 });
+      gsap.set(solutionCards, { autoAlpha: 0, y: 40 });
 
       // Inline start states now replace the pre-build CSS hiding.
       stage.classList.remove("is-prestaged");
@@ -1446,7 +1678,7 @@ mm.add(stageQuery, () => {
         trigger: stage,
         start: () => `top top+=${metrics.headerHeight}`,
         end: () =>
-          `+=${window.innerHeight * (BASE_PIN_VH + HANDOFF_VH + INTRO_VH + problemCards.length * STEP_VH)}`,
+          `+=${window.innerHeight * (BASE_PIN_VH + HANDOFF_VH + INTRO_VH + problemCards.length * CHALLENGE_STEP_VH)}`,
         pin: true,
         pinSpacing: true,
         anticipatePin: 1,
@@ -1492,7 +1724,7 @@ mm.add(stageQuery, () => {
           tl.fromTo(
             eyebrow,
             { opacity: 0, y: 28, immediateRender: false },
-            { opacity: 1, y: 0, duration: 0.12, ease: "none" },
+            { opacity: 1, y: 0, duration: 0.18, ease: "none" },
             0.06,
           );
         }
@@ -1525,8 +1757,8 @@ mm.add(stageQuery, () => {
             {
               opacity: 1,
               y: 0,
-              duration: 0.1,
-              stagger: 0.015,
+              duration: 0.2,
+              stagger: 0.02,
               ease: "none",
             },
             0.36,
@@ -1536,7 +1768,7 @@ mm.add(stageQuery, () => {
           tl.fromTo(
             smalls,
             { opacity: 0, y: 24, immediateRender: false },
-            { opacity: 1, y: 0, duration: 0.1, ease: "none" },
+            { opacity: 1, y: 0, duration: 0.15, ease: "none" },
             0.36,
           );
         }
@@ -1554,10 +1786,14 @@ mm.add(stageQuery, () => {
       // order with the same hold-length constant as Problem.
       holdStages.forEach((stage) => {
         if (!stage.fits) return;
+        const pinEnd =
+          typeof stage.pinEnd === "function"
+            ? stage.pinEnd()
+            : (stage.pinEnd ?? SECTION_HOLD_END);
         stage.pin = ScrollTrigger.create({
           trigger: stage.el,
           start: () => `top top+=${metrics.headerHeight}`,
-          end: SECTION_HOLD_END,
+          end: pinEnd,
           pin: true,
           pinSpacing: true,
           anticipatePin: 1,
@@ -1594,6 +1830,10 @@ mm.add(stageQuery, () => {
       // separate quickSetters for x/y/scale keep separate
       // transform caches and overwrite each other's values.
       let glueHidden = false;
+      let lastGlueX: number | null = null;
+      let lastGlueY: number | null = null;
+      let lastGlueScale: number | null = null;
+      let lastGlueOpacity: number | null = null;
       const glueReticle = () => {
         if (!st1 || !solutionSection) return;
         // Rendered (smoothed) scroll for position, so the centre
@@ -1654,18 +1894,23 @@ mm.add(stageQuery, () => {
           );
         } else if (scrollY < st1.end) {
           centreY = headerBottom;
-        } else if (scrollY < solutionHoldEnd) {
+        } else if (scrollY < solutionHoldStart) {
+          // Problem -> Solution transition: reticle travels along
+          // top edge from right to left, scrubbed with scroll.
           const travel = Math.max(1, solutionHoldStart - st1.end);
           const p = FADE_EASE(
-            gsap.utils.clamp(
-              0,
-              1,
-              (scrollY - st1.end) / (FADE_SHARE * travel),
-            ),
+            gsap.utils.clamp(0, 1, (scrollY - st1.end) / (FADE_SHARE * travel)),
           );
           centreX = viewportW * (1 - p);
           centreY = headerBottom;
+        } else if (scrollY < solutionHoldEnd) {
+          // Solution hold and carousel: reticle fixed at top-left
+          // corner just under the header.
+          centreX = 0;
+          centreY = headerBottom;
         } else {
+          // After Solution pin: reticle leaves with the page and
+          // fades out before section 04 (How it works).
           centreX = 0;
           centreY = headerBottom - (scrollY - solutionHoldEnd);
           const fadeP = gsap.utils.clamp(
@@ -1690,6 +1935,22 @@ mm.add(stageQuery, () => {
           reticleWrapper.classList.remove("is-hidden");
           gsap.set(reticleWrapper, { visibility: "visible" });
         }
+        if (
+          lastGlueX !== null &&
+          lastGlueY !== null &&
+          lastGlueScale !== null &&
+          lastGlueOpacity !== null &&
+          lastGlueX === centreX - metrics.startCx &&
+          lastGlueY === centreY - metrics.startCy &&
+          lastGlueScale === scale &&
+          lastGlueOpacity === opacity
+        ) {
+          return;
+        }
+        lastGlueX = centreX - metrics.startCx;
+        lastGlueY = centreY - metrics.startCy;
+        lastGlueScale = scale;
+        lastGlueOpacity = opacity;
         gsap.set(reticleWrapper, {
           x: centreX - metrics.startCx,
           y: centreY - metrics.startCy,
@@ -1700,115 +1961,319 @@ mm.add(stageQuery, () => {
       gsap.ticker.add(glueReticle);
       extraCleanups.push(() => gsap.ticker.remove(glueReticle));
 
-      // Problem cards ride the reticle ring: pure function of
-      // scroll. Each card's top-right corner (the corner nearest
-      // C, the reticle centre fixed at the top-right corner just
-      // under the header through the whole Problem view) sits on
-      // the circle of radius Rc = R + 24px around C. Before the
-      // carousel the first S cards reveal with the hand-off
-      // fraction while already on the arc; the rest stay hidden.
-      // In the carousel every step moves the entered cards up
-      // one pitch along the circle (20% rest, 60% move, 20%
-      // rest, sine-in-out, computed per frame from the formula);
-      // the next unseen card enters from beyond the right edge
-      // starting when the others are 30% through the move,
-      // sliding left into the last slot while travelling up with
-      // them, so boxes never overlap. While beyond the right
-      // edge the entering card is the one exception to the
-      // on-circle rule. After the last step every card is above
-      // the clip wrapper and the area is empty. Scrolling up
-      // reverses every step exactly (pure function of scroll).
+      // Problem cards ride ONE belt ("conveyor"): pure function
+      // of scroll via a single parameter u in pitches. Card j's
+      // belt index is i = j - u; its box position is one fixed
+      // path function of i, written for every card in this one
+      // ticker pass per frame from the rendered scroll
+      // (smoother.scrollTop()), so no card lags another.
+      // Path (top-right corner, nearest C):
+      //  - i <= S-1: slots on the circle radius Rc = R + 24px
+      //    around C (fixed at the top-right corner just under
+      //    the header through the whole Problem view); corner Y
+      //    = first slot Y + i * pitch, X from the circle formula
+      //    (clamped to the viewport right edge where the circle
+      //    no longer reaches). i < 0 continues up the circle
+      //    and out under the header line (clipped there).
+      //  - S-1 < i <= S: the gate segment from the last slot to
+      //    the staging point G (left edge exactly at the viewport
+      //    right edge, corner Y = last slot Y + one card height,
+      //    i.e. the entering card's top starts level with the
+      //    last slot's bottom edge). X is interpolated with a
+      //    mild lag power; Y rises linearly. The entering box
+      //    then always clears the card rising out of the last
+      //    slot: their vertical gap is (1-f)*(pitch - card
+      //    height) >= 0 for every gate fraction f, so the boxes
+      //    never overlap at any width. The corner finishes on
+      //    the circle.
+      //  - i > S: parked at G, fully outside the right edge.
+      // u by scroll: hand-off (problem-in, tl2 progress
+      // 0.36->0.72) u goes -S -> 0 so the cards emerge through
+      // the gate as a train in data order; the intro hold keeps
+      // u = 0; each carousel step k takes u k-1 -> k over
+      // CHALLENGE_STEP_VH of scroll (20% rest, 60% move, 20% rest,
+      // sine-in-out). Scrolling up reverses everything exactly.
+      // Card text reveal is a function of belt offset
+      // (i - final slot): 1.0 -> 0 over the last pitch of the
+      // card's travel, title then sentence, swiping up.
+      // Card x/y transforms are snapped to whole device pixels
+      // (snapPx) so the 1px borders stay crisp; the snap moves
+      // a corner by at most half a device pixel.
       // The clip wrapper's top is the header bottom at BIG
       // (viewport top 0 of the pinned stage) and the lead's
-      // bottom at SMALL, so no card shows above it.
+      // bottom at SMALL, so no card shows above it. The rest
+      // gap only offsets the first slot below that clip top;
+      // exiting cards still clip exactly at the clip top. The
+      // clip box extends to the viewport's left edge (CSS), so
+      // card 1's left border is never flush with a clip edge;
+      // it still clips at the right (viewport edge).
       const syncChallengeCards = () => {
         if (!st1 || !problemCards.length) return;
         const y = smoother ? smoother.scrollTop() : window.scrollY;
         const lm = stageLandmarks(st1.start);
         const carouselStartY = lm.introEnd;
         const count = problemCards.length;
-        const vw =
-          document.documentElement.clientWidth || window.innerWidth;
+        const vw = document.documentElement.clientWidth || window.innerWidth;
         const restCornerX = challengeCardsLeft + challengeCardWidth;
-        const arcDx = (a: number) => {
-          const cornerY = challengeTopY0 + a * challengePitch;
-          const dyC = cornerY - metrics.headerHeight;
-          const inside = challengeRc * challengeRc - dyC * dyC;
-          const desiredX =
-            inside > 0 ? vw - Math.sqrt(inside) : vw;
-          return desiredX - restCornerX;
+        const S = challengeVisibleCount;
+        const lastSlot = S - 1;
+        // Belt path: top-right corner position (viewport coords
+        // while pinned) for belt index i. See the block comment
+        // above for the three segments.
+        const beltCorner = (i: number) => {
+          const circleX = (cornerY: number) => {
+            const dyC = cornerY - metrics.headerHeight;
+            const inside = challengeRc * challengeRc - dyC * dyC;
+            return inside > 0 ? vw - Math.sqrt(inside) : vw;
+          };
+          if (i <= lastSlot) {
+            const cornerY = challengeTopY0 + i * challengePitch;
+            return { x: circleX(cornerY), y: cornerY };
+          }
+          const f = clamp01(i - lastSlot);
+          const slotY = challengeTopY0 + lastSlot * challengePitch;
+          const slotX = circleX(slotY);
+          const gateX = vw + challengeCardWidth;
+          // Gate staging point one card height below the last
+          // slot (see the belt block comment): the entering
+          // card rises diagonally from below-right into the
+          // slot, staying a full (1-f)*(pitch - card height)
+          // below the card ahead of it, so the boxes can never
+          // overlap. X lags mildly (power on the segment
+          // fraction) so the card eases in from the right edge.
+          const gateY = slotY + challengeCardHeight;
+          const fx = Math.pow(f, 1.5);
+          return {
+            x: slotX + (gateX - slotX) * fx,
+            y: slotY + (gateY - slotY) * f,
+          };
         };
-        // Card inner text: title unit + masked sentence lines,
-        // revealed only after the box has (mostly) arrived.
-        // Pure function of the same scroll progress as the box.
-        const setCardText = (index: number, lineLocal: number) => {
+        // Card inner text from belt reveal progress (0 hidden,
+        // 1 arrived): title unit swipes up first, then the
+        // masked sentence lines. Pure function of the same belt
+        // index as the box.
+        const setCardText = (index: number, textLocal: number) => {
           const reveal = problemCardReveals[index];
           if (!reveal) return;
           if (reveal.title) {
             gsap.set(reveal.title, {
-              yPercent: (1 - lineLocal) * 50,
-              autoAlpha: lineLocal,
+              yPercent: (1 - textLocal) * 100,
+              autoAlpha: textLocal,
             });
           }
-          reveal.body.anim?.progress(clamp01((lineLocal - 0.15) / 0.85));
+          reveal.body.anim?.progress(clamp01((textLocal - 0.25) / 0.75));
         };
+        // The one belt parameter u (pitches) as a pure function
+        // of rendered scroll. Hand-off: the problem-in phase is
+        // tl2 progress 0->0.72; the belt runs over its second
+        // half (0.36->0.72), u from -S (all cards waiting at G)
+        // to 0 (rest slots), after the text column has started.
+        // Carousel: step k takes u from k-1 to k over CHALLENGE_STEP_VH
+        // (20% rest, 60% move, 20% rest, sine-in-out).
+        let u: number;
         if (y <= carouselStartY) {
           const progress = handoffProgressAt(st1.start, y);
-          problemCards.forEach((card, index) => {
-            const local = clamp01(
-              (progress - (0.48 + index * 0.03)) / 0.12,
-            );
-            const visible = index < challengeVisibleCount;
-            gsap.set(card, {
-              x: arcDx(index),
-              y:
-                index * challengePitch -
-                (challengeRestTops[index] ?? index * challengePitch) +
-                (1 - local) * 60,
-              autoAlpha: visible ? local : 0,
-            });
-            setCardText(
-              index,
-              visible ? clamp01((local - 0.35) / 0.65) : 0,
-            );
-          });
-          return;
+          u = -S + S * clamp01((progress - 0.36) / 0.36);
+        } else {
+          const carouselDist = Math.max(1, st1.end - carouselStartY);
+          const cp = clamp01((y - carouselStartY) / carouselDist);
+          const stepFloat = cp * count;
+          const step = Math.min(count - 1, Math.floor(stepFloat));
+          const localU = clamp01(stepFloat - step);
+          const moveRaw = localU;
+          u = step + moveRaw;
         }
-        const carouselDist = Math.max(1, st1.end - carouselStartY);
-        const cp = clamp01((y - carouselStartY) / carouselDist);
-        const stepFloat = cp * count;
-        const step = Math.min(count - 1, Math.floor(stepFloat));
-        const localU = clamp01(stepFloat - step);
-        const moveRaw = clamp01((localU - 0.2) / 0.6);
-        const m = 0.5 - 0.5 * Math.cos(moveRaw * Math.PI);
-        const t = step + m;
-        const enteringIndex = step + challengeVisibleCount;
-        const enterRaw = clamp01((m - 0.3) / 0.7);
-        const xe = 0.5 - 0.5 * Math.cos(enterRaw * Math.PI);
+        const clipTopAbs = challengeTopY0 - CHALLENGE_REST_GAP_PX;
+        const lastCardState = new Map<number, {x: number; y: number; a: number}>();
         problemCards.forEach((card, index) => {
-          const a = index - t;
-          const dy =
-            a * challengePitch -
-            (challengeRestTops[index] ?? index * challengePitch);
-          if (index < enteringIndex) {
-            gsap.set(card, { x: arcDx(a), y: dy, autoAlpha: 1 });
-            setCardText(index, 1);
-          } else if (index === enteringIndex) {
-            gsap.set(card, {
-              x: arcDx(a) + challengeOffRight * (1 - xe),
-              y: dy,
-              autoAlpha: 1,
-            });
-            // Text reveals in the last 40% of the entry step.
-            setCardText(index, clamp01((xe - 0.6) / 0.4));
-          } else {
-            gsap.set(card, { x: 0, y: 0, autoAlpha: 0 });
-            setCardText(index, 0);
+          const i = index - u;
+          const corner = beltCorner(i);
+          // The card is invisible only while parked at G beyond
+          // the gate (i >= S) or fully above the clip top; on
+          // the belt itself it is opaque (no box fade).
+          const onBelt = i < S && corner.y + challengeCardHeight > clipTopAbs;
+          const nx = snapPx(corner.x - restCornerX);
+          const ny = snapPx(
+            corner.y -
+              (challengeTopY0 +
+                (challengeRestTops[index] ?? index * challengePitch)),
+          );
+          const na = onBelt ? 1 : 0;
+          const prev = lastCardState.get(index);
+          if (prev && prev.x === nx && prev.y === ny && prev.a === na) {
+            return;
           }
+          lastCardState.set(index, {x: nx, y: ny, a: na});
+          gsap.set(card, {
+            x: nx,
+            y: ny,
+            autoAlpha: na,
+          });
+          // Text reveal over the last pitch of travel to the
+          // card's final slot (slot_j = its rest slot, or the
+          // last slot for cards that enter in the carousel).
+          const slotJ = Math.min(index, lastSlot);
+          setCardText(index, clamp01(1 - (i - slotJ)));
         });
       };
       gsap.ticker.add(syncChallengeCards);
       extraCleanups.push(() => gsap.ticker.remove(syncChallengeCards));
+
+      // Solution cards ride ONE belt (mirrored from Problem):
+      // top-left corner C, cards on the left, entering from LEFT
+      // edge gate. Card j's belt index i = j - u; top-LEFT corner
+      // rides the circle radius Rc = R + 24px around C (fixed at
+      // top-left corner under header). Path segments (mirrored):
+      //  - i <= S-1: slots on the circle; corner Y = first slot Y
+      //    + i * pitch, X from circle formula (clamped to 0 at
+      //    left edge). i < 0 continues up the circle and out under
+      //    the header line (clipped there).
+      //  - S-1 < i <= S: gate segment from last slot to staging
+      //    point G (right edge exactly at viewport left edge = 0,
+      //    corner Y = last slot Y + one card height). X interpolated
+      //    with mild lag power; Y rises linearly. Entering box
+      //    clears the card ahead: vertical gap
+      //    (1-f)*(pitch - card height) >= 0.
+      //  - i > S: parked at G, fully outside the left edge.
+      // u by scroll: Problem -> Solution hand-off (reticle travel
+      // along top edge) u goes -S -> 0 so cards emerge through the
+      // left gate in data order; intro hold keeps u = 0; each
+      // carousel step k takes u k-1 -> k over SOLUTION_STEP_VH (20% rest,
+      // 60% move, 20% rest, sine-in-out). Scrolling up reverses.
+      // Card text reveal over last pitch of travel to final slot.
+      // Card x/y transforms snapped to whole device pixels.
+      // Clip wrapper top at header bottom (BIG) or lead bottom
+      // (SMALL); rest gap offsets first slot below clip top.
+      // Clip box extends to viewport RIGHT edge (CSS), so card
+      // right border never flush with clip boundary; clips at LEFT.
+      const syncSolutionCards = () => {
+        if (!st1 || !solutionCards.length) return;
+        const y = smoother ? smoother.scrollTop() : window.scrollY;
+        const lm = stageLandmarks(st1.start);
+        const solutionPin = holdStages[0].pin;
+        const solutionAtHeader = solutionPin
+          ? solutionPin.start
+          : solutionDocTop - metrics.headerHeight;
+        const solutionHoldStart = solutionPin
+          ? solutionPin.start + 0.72 * (solutionPin.end - solutionPin.start)
+          : solutionAtHeader;
+        const solutionHoldEnd = solutionPin
+          ? solutionPin.end
+          : Math.max(
+              solutionAtHeader,
+              solutionDocTop + solutionHeight - window.innerHeight,
+            );
+        const carouselStartY = solutionHoldStart;
+        const count = solutionCards.length;
+        const vw = document.documentElement.clientWidth || window.innerWidth;
+        const restCornerX = solutionCardsLeft;
+        const S = solutionVisibleCount;
+        const lastSlot = S - 1;
+        // Belt path: top-LEFT corner position (viewport coords
+        // while pinned) for belt index i. Mirrored from Problem.
+        const beltCorner = (i: number) => {
+          const circleX = (cornerY: number) => {
+            const dyC = cornerY - metrics.headerHeight;
+            const inside = solutionRc * solutionRc - dyC * dyC;
+            return inside > 0 ? Math.sqrt(inside) : 0;
+          };
+          if (i <= lastSlot) {
+            const cornerY = solutionTopY0 + i * solutionPitch;
+            return { x: circleX(cornerY), y: cornerY };
+          }
+          const f = clamp01(i - lastSlot);
+          const slotY = solutionTopY0 + lastSlot * solutionPitch;
+          const slotX = circleX(slotY);
+          const gateX = -solutionCardWidth;
+          // Gate staging point one card height below the last
+          // slot: the entering card rises diagonally from below-left
+          // into the slot, staying a full (1-f)*(pitch - card height)
+          // below the card ahead of it, so the boxes can never
+          // overlap. X lags mildly (power on the segment fraction)
+          // so the card eases in from the left edge.
+          const gateY = slotY + solutionCardHeight;
+          const fx = Math.pow(f, 1.5);
+          return {
+            x: slotX + (gateX - slotX) * fx,
+            y: slotY + (gateY - slotY) * f,
+          };
+        };
+        // Card inner text from belt reveal progress (0 hidden,
+        // 1 arrived): title unit swipes up first, then the
+        // masked sentence lines. Pure function of the same belt
+        // index as the box.
+        const setCardText = (index: number, textLocal: number) => {
+          const reveal = solutionCardReveals[index];
+          if (!reveal) return;
+          if (reveal.title) {
+            gsap.set(reveal.title, {
+              yPercent: (1 - textLocal) * 100,
+              autoAlpha: textLocal,
+            });
+          }
+          reveal.body.anim?.progress(clamp01((textLocal - 0.25) / 0.75));
+        };
+        // The one belt parameter u (pitches) as a pure function
+        // of rendered scroll. Problem -> Solution hand-off:
+        // reticle travels along top edge from right to left
+        // (st1.end to solutionHoldStart). During this travel,
+        // u goes -S -> 0 so cards emerge through the left gate
+        // in data order. Intro hold keeps u = 0. Carousel steps
+        // take u k-1 -> k over SOLUTION_STEP_VH.
+        let u: number;
+        if (y <= carouselStartY) {
+          // During Problem -> Solution transition (reticle travel)
+          const travel = Math.max(1, solutionHoldStart - st1.end);
+          const p = gsap.utils.clamp(0, 1, (y - st1.end) / travel);
+          u = -S + S * p;
+        } else if (y < solutionHoldEnd) {
+          // Intro hold and carousel within Solution pin
+          const carouselDist = Math.max(1, solutionHoldEnd - carouselStartY);
+          const cp = clamp01((y - carouselStartY) / carouselDist);
+          const stepFloat = cp * count;
+          const step = Math.min(count - 1, Math.floor(stepFloat));
+          const localU = clamp01(stepFloat - step);
+          const moveRaw = localU;
+          u = step + moveRaw;
+        } else {
+          // Past Solution hold - keep at final carousel position
+          u = count - 1;
+        }
+        const clipTopAbs = solutionTopY0 - CHALLENGE_REST_GAP_PX;
+        const lastSolState = new Map<number, {x: number; y: number; a: number}>();
+        solutionCards.forEach((card, index) => {
+          const i = index - u;
+          const corner = beltCorner(i);
+          // The card is invisible only while parked at G beyond
+          // the gate (i >= S) or fully above the clip top; on
+          // the belt itself it is opaque (no box fade).
+          const onBelt = i < S && corner.y + solutionCardHeight > clipTopAbs;
+          const nx = snapPx(corner.x - restCornerX);
+          const ny = snapPx(
+            corner.y -
+              (solutionTopY0 +
+                (solutionRestTops[index] ?? index * solutionPitch)),
+          );
+          const na = onBelt ? 1 : 0;
+          const prev = lastSolState.get(index);
+          if (prev && prev.x === nx && prev.y === ny && prev.a === na) {
+            return;
+          }
+          lastSolState.set(index, {x: nx, y: ny, a: na});
+          gsap.set(card, {
+            x: nx,
+            y: ny,
+            autoAlpha: na,
+          });
+          // Text reveal over the last pitch of travel to the
+          // card's final slot (slot_j = its rest slot, or the
+          // last slot for cards that enter in the carousel).
+          const slotJ = Math.min(index, lastSlot);
+          setCardText(index, clamp01(1 - (i - slotJ)));
+        });
+      };
+      gsap.ticker.add(syncSolutionCards);
+      extraCleanups.push(() => gsap.ticker.remove(syncSolutionCards));
 
       // Section backgrounds: one fixed layer (page tone below, alt
       // tone above), crossfaded by opacity only and scrubbed with
@@ -1885,6 +2350,8 @@ mm.add(stageQuery, () => {
       problemSplit.revert();
       proofEyebrowSplit.revert();
       problemEyebrowSplit.revert();
+      solutionSplit?.revert();
+      solutionEyebrowSplit?.revert();
       lineSplits.forEach((split) => split.revert());
       holdSplits.forEach((split) => split.revert());
       bgLayer.remove();
@@ -1898,6 +2365,10 @@ mm.add(stageQuery, () => {
       );
       problem.style.removeProperty("--challenge-card-width");
       problem.style.removeProperty("--challenge-clip-top");
+      problemStack.style.marginLeft = "";
+      solutionSection.style.removeProperty("--solution-card-width");
+      solutionSection.style.removeProperty("--solution-clip-top");
+      solutionStack.style.marginLeft = "";
       if (reticleWrapper.parentNode === fixedLayer) {
         fixedLayer.removeChild(reticleWrapper);
         stage.appendChild(reticleWrapper);
@@ -1905,6 +2376,7 @@ mm.add(stageQuery, () => {
       fixedLayer.remove();
       stage.classList.remove("is-staged", "is-prestaged");
       problem.classList.remove("is-staged");
+      solutionSection.classList.remove("is-staged");
       holdSections.forEach((section) => section.classList.remove("is-staged"));
       pinnedByEl.clear();
       document.documentElement.style.removeProperty("--hero-header-height");

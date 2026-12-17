@@ -22,18 +22,55 @@ const SECTIONS = [
   "problem",
   "solution",
   "how-it-works",
+  "partners",
   "faq",
   "cta",
 ] as const;
-const HOLD_SECTIONS = ["solution", "how-it-works", "faq", "cta"] as const;
+const HOLD_SECTIONS = [
+  "solution",
+  "how-it-works",
+  "partners",
+  "faq",
+  "cta",
+] as const;
 // Measured fit (content height vs viewport-minus-header), FAQ with
 // the tallest answer open: 752px worst case.
 const EXPECTED_PINS: Record<string, Record<string, boolean>> = {
-  "1900x970": { solution: true, "how-it-works": true, faq: true, cta: true },
-  "1440x900": { solution: true, "how-it-works": true, faq: true, cta: true },
-  "1280x720": { solution: true, "how-it-works": true, faq: false, cta: true },
-  "1024x768": { solution: true, "how-it-works": true, faq: false, cta: true },
-  "948x970": { solution: true, "how-it-works": true, faq: true, cta: true },
+  "1900x970": {
+    solution: true,
+    "how-it-works": true,
+    partners: true,
+    faq: true,
+    cta: true,
+  },
+  "1440x900": {
+    solution: true,
+    "how-it-works": true,
+    partners: true,
+    faq: true,
+    cta: true,
+  },
+  "1280x720": {
+    solution: true,
+    "how-it-works": true,
+    partners: true,
+    faq: false,
+    cta: true,
+  },
+  "1024x768": {
+    solution: true,
+    "how-it-works": true,
+    partners: true,
+    faq: false,
+    cta: true,
+  },
+  "948x970": {
+    solution: true,
+    "how-it-works": true,
+    partners: true,
+    faq: true,
+    cta: true,
+  },
 };
 
 async function gotoStaged(page: Page) {
@@ -114,6 +151,7 @@ async function getLandmarks(page: Page): Promise<Landmarks> {
       problem: pinOf("[data-section='problem']"),
       solution: pinOf("[data-section='solution']"),
       how: pinOf("[data-section='how-it-works']"),
+      partners: pinOf("[data-section='partners']"),
       faq: pinOf("[data-section='faq']"),
       cta: pinOf("[data-section='cta']"),
     };
@@ -124,8 +162,9 @@ async function getLandmarks(page: Page): Promise<Landmarks> {
       problem: { pin: P.problem, toneAlt: false },
       solution: { pin: P.solution, toneAlt: true },
       how: { pin: P.how, toneAlt: false },
-      faq: { pin: P.faq, toneAlt: true },
-      cta: { pin: P.cta, toneAlt: false },
+      partners: { pin: P.partners, toneAlt: true },
+      faq: { pin: P.faq, toneAlt: false },
+      cta: { pin: P.cta, toneAlt: true },
     };
     const zoneEnd = (name: string) => infos[name].pin.end;
     const holdStart = (name: string) => infos[name].pin.start + 0.72 * vh;
@@ -167,16 +206,22 @@ async function getLandmarks(page: Page): Promise<Landmarks> {
           incomingAlt: false,
         },
         {
-          name: "how->faq",
+          name: "how->partners",
           start: zoneEnd("how"),
-          end: holdStart("faq"),
+          end: holdStart("partners"),
           incomingAlt: true,
+        },
+        {
+          name: "partners->faq",
+          start: zoneEnd("partners"),
+          end: holdStart("faq"),
+          incomingAlt: false,
         },
         {
           name: "faq->cta",
           start: zoneEnd("faq"),
           end: holdStart("cta"),
-          incomingAlt: false,
+          incomingAlt: true,
         },
       ],
     };
@@ -260,6 +305,7 @@ for (const [w, h] of [
           "problem",
           "solution",
           "how-it-works",
+          "partners",
           "faq",
           "cta",
         ].map((n) => {
