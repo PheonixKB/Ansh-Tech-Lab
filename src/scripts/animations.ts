@@ -361,23 +361,24 @@ mm.add(stageQuery, () => {
   // linear clamp). Reused for every section boundary.
   const FADE_SHARE = 0.35 / 0.42;
   const FADE_EASE = (t: number) => t;
-  // Hold length for section pins, same constant as pin 2 (Problem).
-  const SECTION_HOLD_END = "+=100%";
+  // ============================================================
+  // SCROLL SPEED CONSTANTS — tune these to adjust carousel speed
+  // ============================================================
   // Challenge carousel: each card step scrolls this many viewport
-  // heights. Target card speed ratio ~1.0-1.3 (card moves about
-  // its own height per viewport of scroll). Tunable.
-  const CHALLENGE_STEP_VH = 22;
+  // heights. LOWER = FASTER (less scroll per card).
+  // Previous: 12vh per card. New: 8vh per card for faster movement.
+  const CHALLENGE_STEP_VH = 8;
   // Challenge: dead-tail hold after the last card leaves (vh).
   // Pin releases shortly after the last card exits so the next
   // section arrives right away. Tunable.
   const CHALLENGE_TAIL_VH = 30;
-  // Solution carousel: scroll distance per card step (vh). Target
-  // card speed ratio ~1.0-1.3. Tunable.
-  const SOLUTION_STEP_VH = 22;
+  // Solution carousel: scroll distance per card step (vh).
+  // LOWER = FASTER. Previous: 12vh per card. New: 8vh per card.
+  const SOLUTION_STEP_VH = 8;
   // Solution: lead-in hold before the carousel starts (vh).
   const SOLUTION_LEAD_IN_VH = 5;
   // Solution: lead-out hold after the last card leaves (vh).
-  const SOLUTION_LEAD_OUT_VH = 30;
+  const SOLUTION_LEAD_OUT_VH = 10;
   // One pinned stage (pin 1) carries hero -> proof -> Problem.
   // Its scroll length, in viewport heights: the original 4.5vh
   // hero/proof travel (BASE_PIN_VH) plus the in-place proof ->
@@ -392,6 +393,10 @@ mm.add(stageQuery, () => {
   const HANDOFF_VH = 1;
   const INTRO_VH = 1;
   const BASE_PIN_VH = 4.5;
+  // Pinned-hold length for sections that fit (How it works,
+  // Partners, FAQ, CTA): their scrubbed reveals run over half a
+  // screen of scroll instead of a full one.
+  const SECTION_HOLD_END = "+=50%";
 
   const build = () => {
     if (!active) return;
@@ -438,7 +443,7 @@ mm.add(stageQuery, () => {
     smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
       content: "#smooth-content",
-      smooth: 0.3,
+      smooth: 0.2,
       effects: false,
       smoothTouch: false,
       normalizeScroll: true,
@@ -2084,7 +2089,10 @@ mm.add(stageQuery, () => {
           u = step + moveRaw;
         }
         const clipTopAbs = challengeTopY0 - CHALLENGE_REST_GAP_PX;
-        const lastCardState = new Map<number, {x: number; y: number; a: number}>();
+        const lastCardState = new Map<
+          number,
+          { x: number; y: number; a: number }
+        >();
         problemCards.forEach((card, index) => {
           const i = index - u;
           const corner = beltCorner(i);
@@ -2103,7 +2111,7 @@ mm.add(stageQuery, () => {
           if (prev && prev.x === nx && prev.y === ny && prev.a === na) {
             return;
           }
-          lastCardState.set(index, {x: nx, y: ny, a: na});
+          lastCardState.set(index, { x: nx, y: ny, a: na });
           gsap.set(card, {
             x: nx,
             y: ny,
@@ -2240,7 +2248,10 @@ mm.add(stageQuery, () => {
           u = count - 1;
         }
         const clipTopAbs = solutionTopY0 - CHALLENGE_REST_GAP_PX;
-        const lastSolState = new Map<number, {x: number; y: number; a: number}>();
+        const lastSolState = new Map<
+          number,
+          { x: number; y: number; a: number }
+        >();
         solutionCards.forEach((card, index) => {
           const i = index - u;
           const corner = beltCorner(i);
@@ -2259,7 +2270,7 @@ mm.add(stageQuery, () => {
           if (prev && prev.x === nx && prev.y === ny && prev.a === na) {
             return;
           }
-          lastSolState.set(index, {x: nx, y: ny, a: na});
+          lastSolState.set(index, { x: nx, y: ny, a: na });
           gsap.set(card, {
             x: nx,
             y: ny,
