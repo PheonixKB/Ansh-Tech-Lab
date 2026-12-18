@@ -366,15 +366,15 @@ mm.add(stageQuery, () => {
   // ============================================================
   // Challenge carousel: each card step scrolls this many viewport
   // heights. LOWER = FASTER (less scroll per card).
-  // Previous: 12vh per card. New: 8vh per card for faster movement.
-  const CHALLENGE_STEP_VH = 8;
+  // Previous: 12vh per card. Substantially faster: 4vh per card.
+  const CHALLENGE_STEP_VH = 4;
   // Challenge: dead-tail hold after the last card leaves (vh).
   // Pin releases shortly after the last card exits so the next
   // section arrives right away. Tunable.
   const CHALLENGE_TAIL_VH = 30;
   // Solution carousel: scroll distance per card step (vh).
-  // LOWER = FASTER. Previous: 12vh per card. New: 8vh per card.
-  const SOLUTION_STEP_VH = 8;
+  // LOWER = FASTER. Previous: 12vh per card. Substantially faster: 4vh per card.
+  const SOLUTION_STEP_VH = 4;
   // Solution: lead-in hold before the carousel starts (vh).
   const SOLUTION_LEAD_IN_VH = 5;
   // Solution: lead-out hold after the last card leaves (vh).
