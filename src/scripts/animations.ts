@@ -1519,7 +1519,7 @@ mm.add(stageQuery, () => {
       tl1.fromTo(
         reticleWrapper,
         {
-          x: () => cornerPoint("top-right").x - metrics.startCx - 5,
+          x: () => cornerPoint("top-right").x - metrics.startCx - 100,
           y: metrics.headerHeight,
           scale: heroStartScale,
           opacity: reticleOpacity,
