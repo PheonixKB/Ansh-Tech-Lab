@@ -378,7 +378,7 @@ mm.add(stageQuery, () => {
   // Solution: lead-in hold before the carousel starts (vh).
   // LOWER = faster Problem→Solution transition (reticle top-edge travel).
   // Previous: 5vh. Faster: 1vh.
-  const SOLUTION_LEAD_IN_VH = 0;
+  const SOLUTION_LEAD_IN_VH = 5;
   // Solution: lead-out hold after the last card leaves (vh).
   // Reduced to shorten solution pin distance, which speeds up
   // the Problem->Solution background transition (ends at 72% of pin).
@@ -387,11 +387,11 @@ mm.add(stageQuery, () => {
   // pin the Problem->Solution background crossfade completes.
   // 0.72 = original (at hold start). Lower = faster transition.
   // 0.35 = transition completes at 35% of solution pin distance.
-  const SOLUTION_BG_TRANSITION_END_FRAC = 0.25;
+  const SOLUTION_BG_TRANSITION_END_FRAC = 0.72;
   // Solution text reveal delay: timeline progress at which text starts revealing.
   // Background transition halfway is at ~0.54 holdProgress.
   // Set to 0.55 so text starts after background is halfway.
-  const SOLUTION_TEXT_REVEAL_DELAY = 0;
+  const SOLUTION_TEXT_REVEAL_DELAY = 0.55;
   // One pinned stage (pin 1) carries hero -> proof -> Problem.
   // Its scroll length, in viewport heights: the original 4.5vh
   // hero/proof travel (BASE_PIN_VH) plus the in-place proof ->
@@ -1519,8 +1519,8 @@ mm.add(stageQuery, () => {
       tl1.fromTo(
         reticleWrapper,
         {
-          x: 0,
-          y: 0,
+          x: () => cornerPoint("top-right").x - metrics.startCx,
+          y: metrics.headerHeight,
           scale: heroStartScale,
           opacity: reticleOpacity,
           transformOrigin: "center center",
@@ -1528,7 +1528,7 @@ mm.add(stageQuery, () => {
         },
         {
           x: () => cornerPoint(PROOF_CORNER).x - metrics.startCx,
-          y: () => cornerPoint(PROOF_CORNER).y - metrics.startCy,
+          y: metrics.headerHeight,
           scale: () => metrics.proofScale,
           opacity: reticleOpacity * 0.55,
           duration: 0.4,
