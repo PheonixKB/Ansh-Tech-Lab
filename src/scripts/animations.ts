@@ -380,7 +380,18 @@ mm.add(stageQuery, () => {
   // Previous: 5vh. Faster: 1vh.
   const SOLUTION_LEAD_IN_VH = 1;
   // Solution: lead-out hold after the last card leaves (vh).
-  const SOLUTION_LEAD_OUT_VH = 10;
+  // Reduced to shorten solution pin distance, which speeds up
+  // the Problem->Solution background transition (ends at 72% of pin).
+  const SOLUTION_LEAD_OUT_VH = 4;
+  // Background transition end fraction: how far into the solution
+  // pin the Problem->Solution background crossfade completes.
+  // 0.72 = original (at hold start). Lower = faster transition.
+  // 0.35 = transition completes at 35% of solution pin distance.
+  const SOLUTION_BG_TRANSITION_END_FRAC = 0.35;
+  // Solution text reveal delay: timeline progress at which text starts revealing.
+  // Background transition halfway is at ~0.54 holdProgress.
+  // Set to 0.55 so text starts after background is halfway.
+  const SOLUTION_TEXT_REVEAL_DELAY = 0.55;
   // One pinned stage (pin 1) carries hero -> proof -> Problem.
   // Its scroll length, in viewport heights: the original 4.5vh
   // hero/proof travel (BASE_PIN_VH) plus the in-place proof ->
@@ -1053,6 +1064,14 @@ mm.add(stageQuery, () => {
         if (!stage.pin) return topAtHeader(stage.el);
         return stage.pin.start + 0.72 * (stage.pin.end - stage.pin.start);
       };
+      // Problem -> Solution background transition ends at a fraction
+      // of the solution pin distance (faster than waiting for hold start).
+      const solutionBgTransitionEnd = () => {
+        if (!allStages || !st1) return 0;
+        const s = allStages[0];
+        if (!s.pin) return topAtHeader(s.el);
+        return s.pin.start + SOLUTION_BG_TRANSITION_END_FRAC * (s.pin.end - s.pin.start);
+      };
       const boundaries: { start: number; end: number; toneAlt: boolean }[] = [
         {
           start: st1.start + 0.3 * baseDist,
@@ -1062,11 +1081,10 @@ mm.add(stageQuery, () => {
         // Proof -> Problem: grey fades to the page tone over the
         // whole hand-off, with the reference fade share/ease.
         { start: lm.handoffStart, end: lm.handoffEnd, toneAlt: false },
-        // Problem -> Solution: from the stage pin end (Problem
-        // leaves with the stage) to the solution hold.
+        // Problem -> Solution: from stage pin end to solution BG transition end.
         {
           start: st1.end,
-          end: holdStartOf(allStages[0]),
+          end: solutionBgTransitionEnd(),
           toneAlt: allStages[0].toneAlt,
         },
       ];
@@ -1702,7 +1720,9 @@ mm.add(stageQuery, () => {
       // carries that reveal. Start states are set explicitly and
       // every tween has immediateRender false, so a timeline only
       // paints while applyGoverning renders it.
-      const buildHoldTimeline = (stage: HoldStage) => {
+      // every tween has immediateRender false, so a timeline only
+      // paints while applyGoverning renders it.
+      const buildHoldTimeline = (stage: HoldStage, index: number) => {
         const el = stage.el;
         const eyebrow = el.querySelector<HTMLElement>("[data-ix='eyebrow']");
         const heading = el.querySelector<HTMLElement>("h2");
@@ -1727,12 +1747,16 @@ mm.add(stageQuery, () => {
         // while their reveal is pending, so Tab can move into the
         // section and the focus handler can scroll to the hold
         // (where progress >= 0.5 means the reveal is complete).
+        // Solution section (index 0): delay text reveal until after
+        // background transition is halfway (SOLUTION_TEXT_REVEAL_DELAY).
+        const isSolution = index === 0;
+        const baseDelay = isSolution ? SOLUTION_TEXT_REVEAL_DELAY : 0;
         if (eyebrow) {
           tl.fromTo(
             eyebrow,
             { opacity: 0, y: 28, immediateRender: false },
             { opacity: 1, y: 0, duration: 0.18, ease: "none" },
-            0.06,
+            0.06 + baseDelay,
           );
         }
         if (words.length) {
@@ -1746,7 +1770,7 @@ mm.add(stageQuery, () => {
               stagger: 0.008,
               ease: "none",
             },
-            0.14,
+            0.14 + baseDelay,
           );
         }
         if (lead) {
@@ -1754,7 +1778,7 @@ mm.add(stageQuery, () => {
             lead,
             { opacity: 0, y: 24, immediateRender: false },
             { opacity: 1, y: 0, duration: 0.14, ease: "none" },
-            0.24,
+            0.24 + baseDelay,
           );
         }
         if (larges.length) {
@@ -1768,7 +1792,7 @@ mm.add(stageQuery, () => {
               stagger: 0.02,
               ease: "none",
             },
-            0.36,
+            0.36 + baseDelay,
           );
         }
         if (smalls.length) {
@@ -1776,7 +1800,7 @@ mm.add(stageQuery, () => {
             smalls,
             { opacity: 0, y: 24, immediateRender: false },
             { opacity: 1, y: 0, duration: 0.15, ease: "none" },
-            0.36,
+            0.36 + baseDelay,
           );
         }
         tl.to({}, { duration: 0.08, ease: "none" }, 0.92);
@@ -1787,8 +1811,7 @@ mm.add(stageQuery, () => {
         if (larges.length) gsap.set(larges, { opacity: 0, y: 40 });
         if (smalls.length) gsap.set(smalls, { opacity: 0, y: 24 });
       };
-      holdStages.forEach(buildHoldTimeline);
-
+      holdStages.forEach((stage, i) => buildHoldTimeline(stage, i));
       // Pinned holds for the sections that fit, created in page
       // order with the same hold-length constant as Problem.
       holdStages.forEach((stage) => {
