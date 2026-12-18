@@ -376,7 +376,9 @@ mm.add(stageQuery, () => {
   // LOWER = FASTER. Previous: 12vh per card. Substantially faster: 4vh per card.
   const SOLUTION_STEP_VH = 4;
   // Solution: lead-in hold before the carousel starts (vh).
-  const SOLUTION_LEAD_IN_VH = 5;
+  // LOWER = faster Problem→Solution transition (reticle top-edge travel).
+  // Previous: 5vh. Faster: 1vh.
+  const SOLUTION_LEAD_IN_VH = 1;
   // Solution: lead-out hold after the last card leaves (vh).
   const SOLUTION_LEAD_OUT_VH = 10;
   // One pinned stage (pin 1) carries hero -> proof -> Problem.
