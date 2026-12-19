@@ -954,10 +954,7 @@ export const initAnimations = (): (() => void) => {
   };
 };
 
-// Auto-initialize on module load
+// Auto-initialize on module load (runs after DOM parsing, like original)
 if (typeof window !== "undefined") {
-  // Defer to next tick to ensure DOM is ready
-  requestAnimationFrame(() => {
-    initAnimations();
-  });
+  initAnimations();
 }
