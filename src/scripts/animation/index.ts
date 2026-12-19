@@ -235,11 +235,14 @@ export const initAnimations = (): (() => void) => {
       solutionEyebrow: solutionSection.querySelector<HTMLElement>(
         "[data-ix='eyebrow']"
       )!,
-      solutionHeading: solutionSection.querySelector<HTMLElement>("h2")!,
-      solutionLead: solutionSection.querySelector<HTMLElement>("[data-ix='lead']")!,
       solutionCards: gsap.utils.toArray<HTMLElement>(
         solutionSection.querySelectorAll("[data-ix='large']")
       ),
+      solutionCards: gsap.utils.toArray<HTMLElement>(
+        solutionSection.querySelectorAll("[data-ix='large']")
+      ),
+      solutionHeading: solutionSection.querySelector<HTMLElement>("h2")!,
+      solutionLead: solutionSection.querySelector<HTMLElement>("[data-ix='lead']")!,
       solutionViewport: solutionSection.querySelector<HTMLElement>(".solution-viewport")!,
       solutionStack: solutionSection.querySelector<HTMLElement>(".solution-stack")!,
     };
@@ -608,6 +611,8 @@ export const initAnimations = (): (() => void) => {
       problemWords,
       problemEyebrowWords,
       solutionWords,
+      solutionEyebrow,
+      solutionCards,
       solutionEyebrowWords,
       proofCardReveals,
       problemCardReveals,
@@ -795,6 +800,10 @@ export const initAnimations = (): (() => void) => {
       metrics,
       st1,
       fadeCache,
+      solutionSection,
+      holdStages,
+      smoother,
+      reticleOpacity,
     });
     reticleGlueTicker.start();
     cleanups.push(reticleGlueTicker.stop);

@@ -1,5 +1,7 @@
 // ============================================================
 // Background Fade Ticker — Crossfades section backgrounds
+// Matches original syncSectionBackgrounds: accumulates opacity
+// across all fade boundaries using reference fade share/ease
 // ============================================================
 
 import { gsap } from "gsap";
@@ -28,32 +30,20 @@ export const createBackgroundFadeTicker = (
     if (!fadeCache.fadeBoundaries) return;
 
     const y = window.scrollY;
-    let opacity = 0;
-    let currentToneAlt = false;
+    let alt = 0; // hero tone: page (0 = page tone, 1 = alt tone)
 
     for (const boundary of fadeCache.fadeBoundaries) {
-      if (y >= boundary.start && y <= boundary.end) {
-        const progress = clamp01((y - boundary.start) / (boundary.end - boundary.start));
-        const fadeProgress = FADE_EASE(progress * FADE_SHARE);
-        opacity = boundary.toneAlt ? fadeProgress : 1 - fadeProgress;
-        currentToneAlt = boundary.toneAlt;
-        break;
-      } else if (y < boundary.start) {
-        // Before this boundary - use its start state
-        opacity = boundary.toneAlt ? 0 : 1;
-        currentToneAlt = boundary.toneAlt;
-        break;
-      }
+      const travel = Math.max(1, boundary.end - boundary.start);
+      const p = FADE_EASE(
+        clamp01((y - boundary.start) / (FADE_SHARE * travel))
+      );
+      // Accumulate: add or subtract based on toneAlt
+      alt += (boundary.toneAlt ? 1 : 0 - alt) * p;
     }
 
-    // After all boundaries - use last boundary's end state
-    if (y > fadeCache.fadeBoundaries[fadeCache.fadeBoundaries.length - 1].end) {
-      const last = fadeCache.fadeBoundaries[fadeCache.fadeBoundaries.length - 1];
-      opacity = last.toneAlt ? 1 : 0;
-      currentToneAlt = last.toneAlt;
-    }
-
-    altToneEl.style.opacity = String(opacity);
+    // Clamp to valid range
+    alt = Math.max(0, Math.min(1, alt));
+    altToneEl.style.opacity = String(alt);
     // The page tone is always visible underneath, alt tone crossfades on top
   };
 
