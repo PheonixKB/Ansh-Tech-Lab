@@ -1,7 +1,8 @@
 // ============================================================
 // Reticle Glue Ticker — Complete reticle path through all sections
-// Original behavior: bottom-right (proof) → top-right (problem)
-// → top-left (solution) → leaves page
+// Path: bottom-right (proof) → top-right (problem) 
+// → top-left (solution) → bottom-left (working/how-it-works)
+// → leaves page and fades out
 // ============================================================
 
 import { gsap } from "gsap";
@@ -71,6 +72,7 @@ export const createReticleGlueTicker = (
     };
 
     const solutionPin = holdStages[0]?.pin;
+    const howPin = holdStages[1]?.pin;
     const solutionDocTop = fadeCache.solutionDocTop;
     const solutionHeight = fadeCache.solutionHeight;
     const headerBottom = metrics.headerHeight;
@@ -84,6 +86,20 @@ export const createReticleGlueTicker = (
     const solutionHoldEnd = solutionPin
       ? solutionPin.end
       : Math.max(solutionAtHeader, solutionDocTop + solutionHeight - vh);
+
+    // How it works (Working) section landmarks
+    const howDocTop = howPin
+      ? howPin.start + (howPin.start - headerBottom)
+      : (() => {
+          const el = holdStages[1]?.el;
+          return el ? el.getBoundingClientRect().top + window.scrollY - headerBottom : solutionHoldEnd + vh;
+        })();
+    const howHoldStart = howPin
+      ? howPin.start + 0.72 * (howPin.end - howPin.start)
+      : howDocTop;
+    const howHoldEnd = howPin
+      ? howPin.end
+      : Math.max(howDocTop, howDocTop + vh);
 
     let centreX = viewportW;
     let centreY: number;
@@ -136,12 +152,24 @@ export const createReticleGlueTicker = (
       // corner just under the header
       centreX = 0;
       centreY = headerBottom;
-    } else {
-      // After Solution pin: reticle leaves with the page and
-      // fades out before section 04 (How it works)
+    } else if (scrollY < howHoldStart) {
+      // Solution -> Working transition: reticle travels down
+      // left edge from top-left to bottom-left corner
+      const travel = Math.max(1, howHoldStart - solutionHoldEnd);
+      const p = FADE_EASE(
+        clamp01((scrollY - solutionHoldEnd) / (FADE_SHARE * travel))
+      );
       centreX = 0;
-      centreY = headerBottom - (scrollY - solutionHoldEnd);
-      const fadeP = clamp01((scrollY - solutionHoldEnd) / (0.4 * vh));
+      centreY = gsap.utils.interpolate(headerBottom, vh, p);
+    } else if (scrollY < howHoldEnd) {
+      // Working hold: reticle fixed at bottom-left corner
+      centreX = 0;
+      centreY = vh;
+    } else {
+      // After Working section: reticle leaves with the page and fades out
+      centreX = 0;
+      centreY = vh + (scrollY - howHoldEnd);
+      const fadeP = clamp01((scrollY - howHoldEnd) / (0.4 * vh));
       opacity = gsap.utils.interpolate(reticleOpacity * 0.5, 0, fadeP);
       hidden = fadeP >= 1;
     }
