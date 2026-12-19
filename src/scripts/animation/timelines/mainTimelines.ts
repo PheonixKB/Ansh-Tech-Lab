@@ -39,7 +39,7 @@ export const buildMainTimelines = (
   timelines: TimelineRefs,
   metrics: StageMetrics,
   reticleOpacity: number,
-  heroStartScale: number
+  heroStartScale: number,
 ): void => {
   const {
     heroText,
@@ -126,7 +126,7 @@ export const buildMainTimelines = (
       stagger: 0.015,
       ease: "none",
     },
-    0.12
+    0.12,
   );
 
   // Reticle scale and translation in ONE fromTo at one
@@ -142,7 +142,10 @@ export const buildMainTimelines = (
   tl1Ref.current.fromTo(
     ctx.reticleWrapper,
     {
-      x: () => cornerPoint("top-right", metrics.headerHeight).x - metrics.startCx - 100,
+      x: () =>
+        cornerPoint("top-right", metrics.headerHeight).x -
+        metrics.startCx -
+        100,
       y: metrics.headerHeight,
       scale: heroStartScale,
       opacity: reticleOpacity,
@@ -150,14 +153,15 @@ export const buildMainTimelines = (
       immediateRender: true,
     },
     {
-      x: () => cornerPoint(PROOF_CORNER, metrics.headerHeight).x - metrics.startCx,
+      x: () =>
+        cornerPoint(PROOF_CORNER, metrics.headerHeight).x - metrics.startCx,
       y: metrics.headerHeight,
       scale: () => metrics.proofScale,
       opacity: reticleOpacity * 0.55,
       duration: 0.4,
       ease: "none",
     },
-    0.3
+    0.3,
   );
 
   // The proof background layer is driven by ticker
@@ -178,7 +182,7 @@ export const buildMainTimelines = (
       stagger: 0.02,
       ease: "none",
     },
-    0.4
+    0.4,
   );
 
   tl1Ref.current.fromTo(
@@ -191,7 +195,7 @@ export const buildMainTimelines = (
       stagger: 0.015,
       ease: "none",
     },
-    0.44
+    0.44,
   );
 
   tl1Ref.current.fromTo(
@@ -204,7 +208,7 @@ export const buildMainTimelines = (
       stagger: 0.025,
       ease: "none",
     },
-    0.54
+    0.54,
   );
 
   // Proof heading/eyebrow containers become visible when words animate
@@ -222,44 +226,50 @@ export const buildMainTimelines = (
   tl2Ref.current.fromTo(
     proofEyebrowWords,
     { autoAlpha: 1, yPercent: 0, immediateRender: false },
-    { autoAlpha: 0, yPercent: -115, duration: 0.3, ease: "none" },
-    0
+    { autoAlpha: 0, yPercent: -115, duration: 0.5, ease: "none" },
+    0,
   );
   tl2Ref.current.fromTo(
     proofWords,
     { autoAlpha: 1, yPercent: 0, immediateRender: false },
-    { autoAlpha: 0, yPercent: -115, duration: 0.3, stagger: 0.01, ease: "none" },
-    0
+    {
+      autoAlpha: 0,
+      yPercent: -115,
+      duration: 0.5,
+      stagger: 0.015,
+      ease: "none",
+    },
+    0,
   );
   tl2Ref.current.fromTo(
     proofCards,
     { autoAlpha: 1, y: 0, immediateRender: false },
-    { autoAlpha: 0, y: -40, duration: 0.3, stagger: 0.01, ease: "none" },
-    0
+    { autoAlpha: 0, y: -40, duration: 0.5, stagger: 0.015, ease: "none" },
+    0,
   );
-  tl2Ref.current.set(proofEyebrow, { autoAlpha: 0 }, 0.3);
-  tl2Ref.current.set(proofHeading, { autoAlpha: 0 }, 0.3);
+  tl2Ref.current.set(proofEyebrow, { autoAlpha: 0 }, 0.5);
+  tl2Ref.current.set(proofHeading, { autoAlpha: 0 }, 0.5);
 
   // Problem enter (swipe up into view)
   tl2Ref.current.fromTo(
     problemEyebrowWords,
     { autoAlpha: 0, yPercent: 115, immediateRender: true },
-    { autoAlpha: 1, yPercent: 0, duration: 0.2, stagger: 0.02, ease: "none" },
-    0.35
+    { autoAlpha: 1, yPercent: 0, duration: 0.4, stagger: 0.03, ease: "none" },
+    0.5,
   );
   tl2Ref.current.fromTo(
     problemWords,
     { autoAlpha: 0, yPercent: 115, immediateRender: true },
-    { autoAlpha: 1, yPercent: 0, duration: 0.25, stagger: 0.015, ease: "none" },
-    0.38
+    { autoAlpha: 1, yPercent: 0, duration: 0.45, stagger: 0.02, ease: "none" },
+    0.55,
   );
   tl2Ref.current.fromTo(
     problemCards,
     { autoAlpha: 0, y: 40, immediateRender: true },
-    { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.025, ease: "none" },
-    0.48
+    { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.035, ease: "none" },
+    0.65,
   );
-  tl2Ref.current.set(problemEyebrow, { autoAlpha: 1 }, 0.35);
+  tl2Ref.current.set(problemEyebrow, { autoAlpha: 1 }, 0.5);
 
   // Problem lead lines: start at 50% of the hand-off travel
   // (tl2 0.36 of the 0-0.72 hand-off), complete by its end.

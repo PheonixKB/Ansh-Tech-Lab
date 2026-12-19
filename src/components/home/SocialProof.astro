@@ -1,6 +1,7 @@
 ---
 // Section 2 of 7: Social proof. Three verified statements only.
 // No logos, numbers or testimonials until an admin approves them (AGENTS.md rule 2).
+// Cards are placed on an arc around the reticle's outer ring (bottom-right corner).
 import { socialProof } from "../../data/home";
 ---
 
@@ -24,9 +25,18 @@ import { socialProof } from "../../data/home";
       >
         {socialProof.title}
       </h1>
-      <ul class="proof-cards flex flex-col gap-6 w-full" role="list">
-        {socialProof.items.map((item) => (
-          <li data-proof-card data-ix="large" class="card social-proof-note">
+      <ul
+        class="proof-cards flex flex-col gap-6 w-full"
+        role="list"
+        style="--proof-cards-dx: 0px; --proof-cards-width: 100%;"
+      >
+        {socialProof.items.map((item, index) => (
+          <li
+            data-proof-card
+            data-ix="large"
+            class="card social-proof-note"
+            style="--proof-card-offset: 0px;"
+          >
             <div class="social-proof-note__surface">
               <h2 class="mb-3 text-lg leading-[1.4] tracking-normal">
                 {item.label}

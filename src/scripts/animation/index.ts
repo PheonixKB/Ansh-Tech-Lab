@@ -29,8 +29,16 @@ import {
   noLineReveal,
   contentHeightOf,
 } from "./utils";
-import { syncProofCards, syncChallengeLayout, syncSolutionLayout } from "./layout";
-import { buildMainTimelines, buildHoldTimelines, buildPipelineHighlight } from "./timelines";
+import {
+  syncProofCards,
+  syncChallengeLayout,
+  syncSolutionLayout,
+} from "./layout";
+import {
+  buildMainTimelines,
+  buildHoldTimelines,
+  buildPipelineHighlight,
+} from "./timelines";
 import {
   applyGoverning,
   syncTimelines,
@@ -157,25 +165,25 @@ export const initAnimations = (): (() => void) => {
     const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
     const hero = stage?.querySelector<HTMLElement>("[data-section='hero']");
     const proof = stage?.querySelector<HTMLElement>(
-      "[data-section='social-proof']"
+      "[data-section='social-proof']",
     );
     const problem = document.querySelector<HTMLElement>(
-      "[data-section='problem']"
+      "[data-section='problem']",
     );
     const solutionSection = document.querySelector<HTMLElement>(
-      "[data-section='solution']"
+      "[data-section='solution']",
     );
     const howSection = document.querySelector<HTMLElement>(
-      "[data-section='how-it-works']"
+      "[data-section='how-it-works']",
     );
     const partnersSection = document.querySelector<HTMLElement>(
-      "[data-section='partners']"
+      "[data-section='partners']",
     );
     const faqSection = document.querySelector<HTMLElement>(
-      "[data-section='faq']"
+      "[data-section='faq']",
     );
     const ctaSection = document.querySelector<HTMLElement>(
-      '[data-section="cta"]'
+      '[data-section="cta"]',
     );
     const reticleWrapper = stage?.querySelector<HTMLElement>("[data-hero-bg]");
     const reticle = reticleWrapper?.querySelector<HTMLElement>(".scope");
@@ -216,35 +224,40 @@ export const initAnimations = (): (() => void) => {
     // Element references
     const refs: ElementRefs = {
       heroText: gsap.utils.toArray<HTMLElement>(
-        stage.querySelectorAll("[data-hero-fade]")
+        stage.querySelectorAll("[data-hero-fade]"),
       ),
       proofEyebrow: proof.querySelector<HTMLElement>("[data-proof-eyebrow]")!,
       proofHeading: proof.querySelector<HTMLElement>("[data-proof-heading]")!,
       proofCards: gsap.utils.toArray<HTMLElement>(
-        proof.querySelectorAll("[data-proof-card]")
+        proof.querySelectorAll("[data-proof-card]"),
       ),
       proofBackground: proof.querySelector<HTMLElement>("[data-proof-bg]")!,
-      problemEyebrow: problem.querySelector<HTMLElement>("[data-ix='eyebrow']")!,
+      problemEyebrow: problem.querySelector<HTMLElement>(
+        "[data-ix='eyebrow']",
+      )!,
       problemHeading: problem.querySelector<HTMLElement>("h2")!,
       problemLead: problem.querySelector<HTMLElement>("[data-ix='lead']")!,
       problemCards: gsap.utils.toArray<HTMLElement>(
-        problem.querySelectorAll("[data-ix='large']")
+        problem.querySelectorAll("[data-ix='large']"),
       ),
-      problemViewport: problem.querySelector<HTMLElement>(".challenge-viewport")!,
+      problemViewport: problem.querySelector<HTMLElement>(
+        ".challenge-viewport",
+      )!,
       problemStack: problem.querySelector<HTMLElement>(".challenge-stack")!,
       solutionEyebrow: solutionSection.querySelector<HTMLElement>(
-        "[data-ix='eyebrow']"
+        "[data-ix='eyebrow']",
       )!,
+      solutionEyebrowWords: [] as HTMLElement[],
       solutionCards: gsap.utils.toArray<HTMLElement>(
-        solutionSection.querySelectorAll("[data-ix='large']")
-      ),
-      solutionCards: gsap.utils.toArray<HTMLElement>(
-        solutionSection.querySelectorAll("[data-ix='large']")
+        solutionSection.querySelectorAll("[data-ix='large']"),
       ),
       solutionHeading: solutionSection.querySelector<HTMLElement>("h2")!,
-      solutionLead: solutionSection.querySelector<HTMLElement>("[data-ix='lead']")!,
-      solutionViewport: solutionSection.querySelector<HTMLElement>(".solution-viewport")!,
-      solutionStack: solutionSection.querySelector<HTMLElement>(".solution-stack")!,
+      solutionLead:
+        solutionSection.querySelector<HTMLElement>("[data-ix='lead']")!,
+      solutionViewport:
+        solutionSection.querySelector<HTMLElement>(".solution-viewport")!,
+      solutionStack:
+        solutionSection.querySelector<HTMLElement>(".solution-stack")!,
     };
 
     // Validate required elements
@@ -269,7 +282,8 @@ export const initAnimations = (): (() => void) => {
     // ------------------------------------------------------------
     // Synchronous pre-build state
     // ------------------------------------------------------------
-    const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+    const previousScrollBehavior =
+      document.documentElement.style.scrollBehavior;
     document.documentElement.style.scrollBehavior = "auto";
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
@@ -296,7 +310,8 @@ export const initAnimations = (): (() => void) => {
       const vw = document.documentElement.clientWidth || window.innerWidth;
       const ringRadiusPx =
         (RING_OUTER_UNITS / 600) * reticleSize * (vw / SIZE_REF_PX);
-      const proofScale = (ringRadiusPx * 600) / (RING_OUTER_UNITS * reticleSize);
+      const proofScale =
+        (ringRadiusPx * 600) / (RING_OUTER_UNITS * reticleSize);
 
       return {
         headerHeight,
@@ -400,7 +415,7 @@ export const initAnimations = (): (() => void) => {
     };
     document.addEventListener("click", handleAnchorClick);
     cleanups.push(() =>
-      document.removeEventListener("click", handleAnchorClick)
+      document.removeEventListener("click", handleAnchorClick),
     );
 
     // Focus handling
@@ -416,7 +431,7 @@ export const initAnimations = (): (() => void) => {
       requestAnimationFrame(() => {
         const tween = smoother?.scrollTo(
           pinStart + metrics.headerHeight,
-          true
+          true,
         ) as gsap.core.Tween | undefined;
         tween?.eventCallback("onComplete", () => {
           if (document.activeElement !== target) {
@@ -426,9 +441,7 @@ export const initAnimations = (): (() => void) => {
       });
     };
     document.addEventListener("focusin", handleFocusIn);
-    cleanups.push(() =>
-      document.removeEventListener("focusin", handleFocusIn)
-    );
+    cleanups.push(() => document.removeEventListener("focusin", handleFocusIn));
 
     // Fixed layer for reticle
     const fixedLayer = document.createElement("div");
@@ -486,11 +499,9 @@ export const initAnimations = (): (() => void) => {
     bgLayer.className = "section-bg-layer";
     bgLayer.setAttribute("aria-hidden", "true");
     const pageTone = document.createElement("div");
-    pageTone.className =
-      "section-bg-layer__tone section-bg-layer__tone--page";
+    pageTone.className = "section-bg-layer__tone section-bg-layer__tone--page";
     const altToneEl = document.createElement("div");
-    altToneEl.className =
-      "section-bg-layer__tone section-bg-layer__tone--alt";
+    altToneEl.className = "section-bg-layer__tone section-bg-layer__tone--alt";
     bgLayer.appendChild(pageTone);
     bgLayer.appendChild(altToneEl);
     document.body.appendChild(bgLayer);
@@ -596,6 +607,7 @@ export const initAnimations = (): (() => void) => {
       aria: "none",
     });
     const solutionEyebrowWords = solutionEyebrowSplit.words as HTMLElement[];
+    refs.solutionEyebrowWords = solutionEyebrowWords;
 
     // Store splits for cleanup
     splits.proofSplit = proofSplit;
@@ -611,9 +623,9 @@ export const initAnimations = (): (() => void) => {
       problemWords,
       problemEyebrowWords,
       solutionWords,
-      solutionEyebrow,
-      solutionCards,
       solutionEyebrowWords,
+      solutionEyebrow: refs.solutionEyebrow,
+      solutionCards: refs.solutionCards,
       proofCardReveals,
       problemCardReveals,
       solutionCardReveals,
@@ -636,7 +648,7 @@ export const initAnimations = (): (() => void) => {
       timelines,
       metrics,
       reticleOpacity,
-      heroStartScale
+      heroStartScale,
     );
 
     buildHoldTimelines(
@@ -646,7 +658,7 @@ export const initAnimations = (): (() => void) => {
       faqSection,
       ctaSection,
       reveals,
-      splits
+      splits,
     );
 
     // Pipeline highlight
@@ -661,8 +673,14 @@ export const initAnimations = (): (() => void) => {
       trigger: stage,
       start: "top top",
       end: () =>
-        `+=${(BASE_PIN_VH + HANDOFF_VH + INTRO_VH + CHALLENGE_STEP_VH * refs.problemCards.length + CHALLENGE_TAIL_VH) *
-          window.innerHeight}px`,
+        `+=${
+          (BASE_PIN_VH +
+            HANDOFF_VH +
+            INTRO_VH +
+            CHALLENGE_STEP_VH * refs.problemCards.length +
+            CHALLENGE_TAIL_VH) *
+          window.innerHeight
+        }px`,
       pin: true,
       pinSpacing: true,
       anticipatePin: 1,
@@ -676,7 +694,7 @@ export const initAnimations = (): (() => void) => {
           reveals.problemLeadReveal,
           reveals.problemWords,
           reveals.problemEyebrowWords,
-          reticleTargetRefs
+          reticleTargetRefs,
         );
       },
       onRefreshInit: () => {
@@ -684,7 +702,12 @@ export const initAnimations = (): (() => void) => {
       },
       onRefresh: () => {
         syncTimelines(timelines);
-        rebuildFadeCache(fadeCache, timelines.allStages!, timelines.st1, solutionSection);
+        rebuildFadeCache(
+          fadeCache,
+          timelines.allStages!,
+          timelines.st1,
+          solutionSection,
+        );
       },
     });
     timelines.st1 = st1;
@@ -749,7 +772,7 @@ export const initAnimations = (): (() => void) => {
               reveals.problemLeadReveal,
               reveals.problemWords,
               reveals.problemEyebrowWords,
-              reticleTargetRefs
+              reticleTargetRefs,
             );
           },
         });
@@ -767,7 +790,7 @@ export const initAnimations = (): (() => void) => {
       metrics,
       fadeCache,
       st1,
-      () => fadeCache.fadeBoundaries
+      () => fadeCache.fadeBoundaries,
     );
     proofBgTicker.start();
     cleanups.push(proofBgTicker.stop);
@@ -778,7 +801,6 @@ export const initAnimations = (): (() => void) => {
       stack: refs.problemStack,
       layout: challengeLayout,
       metrics,
-      introEnd: st1.start + BASE_PIN_VH * window.innerHeight + HANDOFF_VH * window.innerHeight + INTRO_VH * window.innerHeight,
       st1,
     });
     challengeCarouselTicker.start();
@@ -828,14 +850,14 @@ export const initAnimations = (): (() => void) => {
         metrics = measureMetrics();
         document.documentElement.style.setProperty(
           "--hero-header-height",
-          `${metrics.headerHeight}px`
+          `${metrics.headerHeight}px`,
         );
         syncProofCards(
           stage,
           proof,
           refs.proofCards,
           metrics,
-          stage.classList.contains("is-staged")
+          stage.classList.contains("is-staged"),
         );
         syncChallengeLayout(
           stage,
@@ -846,7 +868,7 @@ export const initAnimations = (): (() => void) => {
           refs.problemLead,
           metrics,
           stage.classList.contains("is-staged"),
-          challengeLayout
+          challengeLayout,
         );
         syncSolutionLayout(
           solutionSection,
@@ -856,10 +878,15 @@ export const initAnimations = (): (() => void) => {
           refs.solutionLead,
           metrics,
           stage.classList.contains("is-staged"),
-          solutionLayout
+          solutionLayout,
         );
         placeReticleWrapper();
-        rebuildFadeCache(fadeCache, timelines.allStages!, timelines.st1, solutionSection);
+        rebuildFadeCache(
+          fadeCache,
+          timelines.allStages!,
+          timelines.st1,
+          solutionSection,
+        );
         syncTimelines(timelines);
         applyGoverning(
           timelines,
@@ -870,7 +897,7 @@ export const initAnimations = (): (() => void) => {
           reveals.problemLeadReveal,
           reveals.problemWords,
           reveals.problemEyebrowWords,
-          reticleTargetRefs
+          reticleTargetRefs,
         );
       });
     };
@@ -878,7 +905,7 @@ export const initAnimations = (): (() => void) => {
     // Listen for ScrollTrigger refresh
     ScrollTrigger.addEventListener("refresh", syncReticleGeometry);
     cleanups.push(() =>
-      ScrollTrigger.removeEventListener("refresh", syncReticleGeometry)
+      ScrollTrigger.removeEventListener("refresh", syncReticleGeometry),
     );
 
     // Initial sync
@@ -946,7 +973,7 @@ export const initAnimations = (): (() => void) => {
   // Fallback animation (mobile, reduced motion)
   mm.add(fallbackQuery, () => {
     const proof = document.querySelector<HTMLElement>(
-      "[data-section='social-proof']"
+      "[data-section='social-proof']",
     );
     if (proof) {
       const fallbackCleanup = setupProofFallback(proof);

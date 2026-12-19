@@ -90,10 +90,8 @@ test.describe("partners marquee @ ring sizes", () => {
       expect(u).not.toContain("anshtechlabs.com/");
       expect(u).not.toContain("images/Logo/");
     }
-    // Pause/Play toggle present with accessible name + aria-pressed.
-    const toggle = section.getByRole("button", { name: /marquee|rotation/i });
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    // No manual pause control; the ring auto-pauses on hover/focus/
+    // off-screen/visibility (see the pause test below).
   });
 
   test("loop: cards move right to left along the cylinder arc", async ({
@@ -102,23 +100,21 @@ test.describe("partners marquee @ ring sizes", () => {
     await gotoPartners(page, 1900, 970);
     await page.waitForTimeout(500);
     const paused = await page.evaluate(() => {
-      const debug = (window as unknown as {
-        partnersDebug?: { paused: boolean } | undefined;
-      }).partnersDebug;
+      const debug = (
+        window as unknown as {
+          partnersDebug?: { paused: boolean } | undefined;
+        }
+      ).partnersDebug;
       return debug ? debug.paused : null;
     });
     expect(paused).toBe(false);
     const readCardX = () =>
       page.evaluate(() => {
-        const cards = document.querySelectorAll(
-          "[data-partner-card]",
-        );
+        const cards = document.querySelectorAll("[data-partner-card]");
         for (const c of cards) {
           const el = c as HTMLElement;
           if (el.style.visibility !== "hidden") {
-            const m = new DOMMatrixReadOnly(
-              getComputedStyle(el).transform,
-            );
+            const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
             return m.m41;
           }
         }
@@ -130,15 +126,13 @@ test.describe("partners marquee @ ring sizes", () => {
     expect(Math.abs(a1 - a0)).toBeGreaterThan(10);
   });
 
-  test("pause: hover pauses, button toggles, focus-within pauses", async ({
+  test("pause: hover pauses and resumes, focus-within pauses", async ({
     page,
   }) => {
     await gotoPartners(page, 1900, 970);
     const readCardX = () =>
       page.evaluate(() => {
-        const cards = document.querySelectorAll(
-          "[data-partner-card]",
-        );
+        const cards = document.querySelectorAll("[data-partner-card]");
         for (const c of cards) {
           const el = c as HTMLElement;
           if (el.style.visibility !== "hidden") {
@@ -147,29 +141,13 @@ test.describe("partners marquee @ ring sizes", () => {
         }
         return -1;
       });
-    // Button toggles aria-pressed and stops/resumes (test first, clean
-    // state, so the pointer/hover state cannot interfere with the click).
-    const toggle = page.getByRole("button", { name: /marquee|rotation/i });
-    await expect(toggle).toBeVisible();
-    await toggle.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600);
-    // Activate via keyboard (focus + Enter): robust and the
-    // accessibility-correct path; verified to toggle aria-pressed.
-    await toggle.focus();
-    await page.keyboard.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    const c1 = await readCardX();
-    await page.waitForTimeout(500);
-    expect(Math.abs((await readCardX()) - c1)).toBeLessThan(2);
-    await toggle.focus();
-    await page.keyboard.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await page.waitForTimeout(600);
-    const d1 = await readCardX();
-    await page.waitForTimeout(600);
-    expect(Math.abs((await readCardX()) - d1)).toBeGreaterThan(2);
-    // Hover the marquee container -> pause; move away -> resumes.
-    await page.locator(".partner-marquee").hover();
+    // Ensure a known running state (a previous hover/focus must not leak),
+    // then hover the carousel track -> pause; move away -> resumes.
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(800);
+    await page.locator("[data-partners-track]").hover({
+      position: { x: 300, y: 120 },
+    });
     const x1 = await readCardX();
     await page.waitForTimeout(500);
     expect(Math.abs((await readCardX()) - x1)).toBeLessThan(2);
@@ -178,10 +156,18 @@ test.describe("partners marquee @ ring sizes", () => {
     const y1 = await readCardX();
     await page.waitForTimeout(700);
     expect(Math.abs((await readCardX()) - y1)).toBeGreaterThan(2);
-    // focus-within pauses (focus the toggle, which is inside the
-    // section but outside the track; use the track container focus via
-    // tabbing is app-specific, so assert pause on a focusable inside
-    // the marquee instead: focus the toggle then blur).
+    // The semantic list sits outside the aria-hidden track, so focus it
+    // to test pause-on-focus; Tab moves focus to the second visible tile
+    // (still inside the list) and then out of the list entirely.
+    await page.locator("[data-partners-grid]").focus();
+    const f1 = await readCardX();
+    await page.waitForTimeout(500);
+    expect(Math.abs((await readCardX()) - f1)).toBeLessThan(2);
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(400);
+    const f2 = await readCardX();
+    await page.waitForTimeout(700);
+    expect(Math.abs((await readCardX()) - f2)).toBeGreaterThan(2);
   });
 
   test("fisheye: cards near centre scale up, edges scale down", async ({
@@ -198,7 +184,7 @@ test.describe("partners marquee @ ring sizes", () => {
     });
     // Every card gets a scale between 0.70 and 1.25; the centre ones
     // are larger. Just assert the range and that not all equal.
-    const valid = scales.every((s) => s >= 0.65 && s <= 1.30);
+    const valid = scales.every((s) => s >= 0.65 && s <= 1.3);
     expect(valid).toBe(true);
     const unique = new Set(scales.map((s) => s.toFixed(2)));
     expect(unique.size).toBeGreaterThan(1);
@@ -246,19 +232,12 @@ test.describe("partners fallback", () => {
         pinned,
         hScroll: document.documentElement.scrollWidth,
         vw: window.innerWidth,
-        toggleDisplay: (() => {
-          const b = document.querySelector(
-            "[data-partners-toggle]",
-          ) as HTMLElement | null;
-          return b ? getComputedStyle(b).display : "none";
-        })(),
       };
     });
     expect(state.gridDisplay).not.toBe("none");
     expect(state.tileCount).toBe(7);
     expect(state.pinned).toBe(false);
     expect(state.trackDisplay).toBe("none");
-    expect(state.toggleDisplay).toBe("none");
     expect(state.hScroll).toBeLessThanOrEqual(state.vw + 1);
   });
 
@@ -279,23 +258,16 @@ test.describe("partners fallback", () => {
         trackDisplay: track ? getComputedStyle(track).display : "none",
         gridDisplay: grid ? getComputedStyle(grid).display : "none",
         tiles: document.querySelectorAll("[data-partner-tile]").length,
-        toggle: (() => {
-          const b = document.querySelector(
-            "[data-partners-toggle]",
-          ) as HTMLElement | null;
-          return b ? getComputedStyle(b).display : "none";
-        })(),
       };
     });
     expect(state.gridDisplay).not.toBe("none");
     expect(state.trackDisplay).toBe("none");
     expect(state.tiles).toBe(7);
-    expect(state.toggle).toBe("none");
   });
 });
 
 test.describe("partners a11y and perf", () => {
-  test("axe passes (reduced-motion grid), keyboard-reachable toggle in marquee, no h-scroll, no console errors", async ({
+  test("axe passes (reduced-motion grid), marquee keyboard-reachable, no h-scroll, no console errors", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -320,9 +292,12 @@ test.describe("partners a11y and perf", () => {
       null,
       { timeout: 15000 },
     );
-    const toggle = page.getByRole("button", { name: /marquee|rotation/i });
-    await toggle.focus();
-    const outline = await toggle.evaluate((el) => {
+    // The visual ring is decorative (aria-hidden); the accessible
+    // content is the semantic list. Keyboard must reach it with a
+    // visible focus ring (there is no manual pause button).
+    const list = page.locator("[data-partners-grid]");
+    await list.focus();
+    const outline = await list.evaluate((el) => {
       const s = getComputedStyle(el);
       return s.outlineWidth + " " + s.outlineStyle + " " + s.outlineColor;
     });

@@ -30,6 +30,8 @@ export const buildHoldTimelines = (
   splits: SplitCollections
 ): void => {
   const {
+    solutionEyebrow,
+    solutionCards,
     solutionEyebrowWords,
     solutionWords,
     solutionCardReveals,
@@ -188,6 +190,7 @@ export const buildHoldTimelines = (
 
   // ---- Partners Timeline ----
   const partnersStage = holdStages[2];
+  const partnersSection = holdStages[2].el;
   if (partnersStage.fits) {
     const tl = gsap.timeline({ paused: true });
     partnersStage.tl = tl;

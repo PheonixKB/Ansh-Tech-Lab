@@ -42,7 +42,7 @@ npm run build        # static build to dist/
 npm run preview      # serve dist/ locally
 npx astro check      # type and template check
 npx prettier --check .
-npx playwright test  # accessibility and smoke tests
+npx playwright test  # accessibility and smoke tests (no `test` script in package.json; run via npx)
 ```
 
 If a script name differs in `package.json`, use `package.json` and fix this section.
@@ -51,10 +51,12 @@ If a script name differs in `package.json`, use `package.json` and fix this sect
 
 Follow the folder structure in `design.md` section 2.3. Key points:
 
-- Pages in `src/pages/`. Product pages come from **one** template, `src/pages/solutions/[slug].astro`, driven by `src/data/solutions.ts`. Adding a product is a data change, not a new hand-built page.
-- Shared components in `src/components/`, layout in `src/layouts/Layout.astro`.
+- Pages in `src/pages/`. Product pages come from **one** template, `src/pages/solutions/[slug].astro`, driven by `src/data/solutions.ts`. Adding a product is a data change, not a new hand-built page. `src/pages/solutions/index.astro` is the solutions overview.
+- Home page content data in `src/data/home.ts`; page assembly in `src/pages/index.astro`; home section components in `src/components/home/` (HomeHero, SocialProof, Problem, SolutionValue, HowItWorks, Partners, Faq, FinalCta).
+- Shared components in `src/components/` (Navbar, Footer, ProductCard, TargetScope, CarouselSection), layout in `src/layouts/Layout.astro`.
+- Data files: `src/data/home.ts`, `src/data/solutions.ts`, `src/data/partners.ts`, `src/data/site.ts`.
 - Tokens live in `src/styles/global.css` (`@theme`). **No hard-coded hex values in components.** Use the token classes.
-- Animations in `src/scripts/animations.ts`, wrapped in `gsap.matchMedia()`. Reduced motion shows the final state with no movement. Animate `transform` and `opacity` only.
+- Animations in `src/scripts/animation/` (modular GSAP + ScrollTrigger system, entry point `src/scripts/animations.ts` imports `./animation`), wrapped in `gsap.matchMedia()`. Reduced motion shows the final state with no movement. Animate `transform` and `opacity` only. Submodules: `constants/`, `types/`, `utils/`, `layout/`, `timelines/`, `tickers/`, `fallbacks/`, `rendering/`.
 - Semantic HTML first: one `h1` per page, landmarks, real `button` and `a` elements, visible focus, 44px minimum touch targets, `alt` text on every meaningful image.
 - Copy tone: plain and precise, no buzzwords, no hacker clichés. Three pillars: Collect, Correlate, Analyze/Report.
 - Hex colours in the design are estimates from screenshots. If a Figma file is available, sample from it. The current palette is sampled from the ivpn.net screenshot (`design-ivpn-light-theme.md`). Use `muted` rather than `faint` on the grey CTA band, dark `on-accent` text on the blue fill (white fails), and `accent-text` for blue text.

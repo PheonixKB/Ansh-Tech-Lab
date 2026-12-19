@@ -1,7 +1,8 @@
 ---
 // Shared carousel section component for Problem (top-right) and Solution (top-left).
-// Configured by: corner ("top-right" | "top-left"), side ("left-column" | "right-column"),
-// and the list of cards. All formulas are mirrored by x (x -> viewport width - x).
+// Cards ride a belt around the reticle's outer ring.
+// Problem: belt around top-right corner, cards enter from right gate, text on left.
+// Solution: belt around top-left corner, cards enter from left gate, text on right (right-aligned).
 import { withBase } from "../../utils/url";
 
 interface Card {
@@ -14,8 +15,7 @@ interface Card {
 }
 
 interface Props {
-  corner: "top-right" | "top-left";
-  side: "left-column" | "right-column";
+  corner?: "top-right" | "top-left";
   eyebrow: string;
   title: string;
   lead: string;
@@ -30,7 +30,6 @@ interface Props {
 
 const {
   corner,
-  side,
   eyebrow,
   title,
   lead,
@@ -44,7 +43,7 @@ const {
 } = Astro.props;
 const isProblem = variant === "problem";
 const isSolution = variant === "solution";
-const isBig = true; // CSS handles responsive via media queries
+// isBig is handled by CSS media queries
 ---
 
 <section

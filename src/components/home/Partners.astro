@@ -7,7 +7,7 @@
 // cylinder. Ring parameters live in src/scripts/partners-carousel.ts
 // (CAR_RADIUS, THETA_MAX, CAR_SPEED, scale/opacity ranges).
 //
-// Security (security.md 5, 6.4, 6.6): a tile shows an  only when
+// Security (security.md 5, 6.4, 6.6): a tile shows an <img> only when
 // data/partners.ts has logoApproved true AND the sanitized local file
 // exists in public/partners/ (admin-provided, metadata stripped).
 // Otherwise it shows the name as text. No image is copied from or
@@ -21,7 +21,7 @@
 import { visiblePartners } from "../../data/partners";
 import { partners } from "../../data/home";
 
-// A tile renders an approved, locally-present logo as an  (alt =
+// A tile renders an approved, locally-present logo as an <img> (alt =
 // the name exactly), otherwise the organisation's name as text.
 // Logos live in public/partners/ and are supplied + metadata-stripped
 // by the admins; logoApproved stays false until then (security.md 6.4).
@@ -41,6 +41,7 @@ const rotationSet = [...set, ...set, ...set].map((tile, index) => ({
   tabIndex: index >= set.length ? -1 : 0,
 }));
 ---
+
 
 <section data-section="partners" class="section bg-alt scroll-mt-20">
   <div class="container-site">
@@ -117,6 +118,11 @@ const rotationSet = [...set, ...set, ...set].map((tile, index) => ({
         </div>
       </div>
 
+      <!-- Centre caption: updates as the belt turns -->
+      <div data-partners-caption class="partner-caption sr-only" aria-live="polite">
+        <span data-partner-caption-name></span>
+      </div>
+
       <!-- Pause/Play toggle: accessible name matches /marquee|rotation/i. -->
       <button data-partners-toggle class="partner-toggle" aria-pressed="false">
         Pause rotation
@@ -147,7 +153,8 @@ const rotationSet = [...set, ...set, ...set].map((tile, index) => ({
     const grid = section.querySelector<HTMLElement>("[data-partners-grid]");
     const stage = section.querySelector<HTMLElement>("[data-partners-stage]");
     const toggle = section.querySelector<HTMLElement>("[data-partners-toggle]");
-    if (!track || !grid || !stage || !toggle) return;
+    const captionEl = section.querySelector<HTMLElement>("[data-partner-caption-name]");
+    if (!track || !grid || !stage || !toggle || !captionEl) return;
 
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -172,7 +179,7 @@ const rotationSet = [...set, ...set, ...set].map((tile, index) => ({
     );
     if (cards.length === 0) return;
 
-    // Set perspective on the stage container (no inline style; use class).
+    // Set perspective on the stage container
     stage.style.perspectiveOrigin = "50% 50%";
     stage.style.transformStyle = "preserve-3d";
 
@@ -197,6 +204,24 @@ const rotationSet = [...set, ...set, ...set].map((tile, index) => ({
         card.dataset.scale = String(Math.round(s.scale * 1000) / 1000);
         card.style.transform = `translate3d(${snapPx(s.x)}px, 0, ${snapPx(s.z)}px) rotateY(${Math.round(s.rotateY * 10) / 10}deg) scale(${Math.round(s.scale * 1000) / 1000})`;
         card.style.opacity = String(Math.round(s.opacity * 1000) / 1000);
+
+        // Centre emphasis: accent outline and shadow for centre card
+        if (Math.abs(s.theta) < 0.05) {
+          card.style.boxShadow = "0 0 0 2px var(--color-accent), 0 8px 24px rgba(68,156,248,0.3)";
+          card.style.borderColor = "var(--color-accent)";
+        } else {
+          card.style.boxShadow = "";
+          card.style.borderColor = "var(--color-line)";
+        }
+      }
+
+      // Update centre caption
+      const centreIndex = states.findIndex(s => Math.abs(s.theta) < 0.05);
+      if (centreIndex >= 0 && centreIndex < cards.length) {
+        const card = cards[centreIndex];
+        const name = card.querySelector(".partner-card__name")?.textContent ||
+                     card.querySelector(".partner-card__logo")?.getAttribute("alt");
+        if (name) captionEl.textContent = name;
       }
     };
 
@@ -331,5 +356,37 @@ const rotationSet = [...set, ...set, ...set].map((tile, index) => ({
   .partner-marquee::after {
     right: 0;
     background: linear-gradient(to left, var(--color-page), transparent);
+  }
+
+  /* Centre emphasis styles */
+  .partner-card {
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    border: 1px solid var(--color-line);
+  }
+
+  /* Caption visible on desktop */
+  .partner-caption:not(.sr-only) {
+    position: absolute;
+    bottom: -2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .partner-caption {
+      position: static;
+      transform: none;
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--color-muted);
+    }
   }
 </style>

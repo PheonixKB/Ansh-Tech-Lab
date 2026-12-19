@@ -131,6 +131,7 @@ export interface ElementRefs {
   problemViewport: HTMLElement;
   problemStack: HTMLElement;
   solutionEyebrow: HTMLElement;
+  solutionEyebrowWords: HTMLElement[];
   solutionHeading: HTMLElement;
   solutionLead: HTMLElement;
   solutionCards: HTMLElement[];
@@ -163,6 +164,8 @@ export interface RevealCollections {
   solutionCardReveals: SolutionCardReveal[];
   problemLeadReveal: LineReveal;
   solutionLeadReveal: LineReveal;
+  solutionEyebrow: HTMLElement;
+  solutionCards: HTMLElement[];
   noLineReveal: LineReveal;
 }
 

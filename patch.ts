@@ -1,0 +1,10 @@
+import fs from "fs";
+const p = "src/scripts/animation/index.ts";
+const s = fs.readFileSync(p, "utf8");
+const a = "      solutionWords,\r\n      solutionEyebrow,\r\n      solutionCards,\r\n      solutionEyebrowWords,\r\n";
+const i = s.indexOf(a);
+console.log("i", i);
+if (i < 0) process.exit(1);
+const b = "      solutionEyebrowWords,\r\n      solutionEyebrow,\r\n      solutionCards,\r\n";
+fs.writeFileSync(p, s.slice(0, i) + b + s.slice(i + a.length));
+console.log("ok");

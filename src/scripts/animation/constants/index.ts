@@ -30,11 +30,57 @@ export const PROOF_RETICLE_SIZE = HERO_RETICLE_SIZE * 2.2; // HERO_RETICLE_SIZE 
 export const PROOF_CORNER: CornerName = "bottom-right";
 
 // ============================================================
-// SCROLL SPEED CONSTANTS — tune these to adjust carousel speed
+// PACE PRESETS (viewport-height multiples per card step)
+// ============================================================
+// See design.md section 3.4 for details.
+// In development, ?pace=brisk|balanced|relaxed switches preset.
+// Production ignores the query param.
+
+export const PACE_PRESETS = {
+  brisk: {
+    step: 0.14,
+    intro: 0.30,
+    leadIn: 0.20,
+    leadOut: 0.15,
+  },
+  balanced: {
+    step: 0.22,
+    intro: 0.40,
+    leadIn: 0.30,
+    leadOut: 0.20,
+  },
+  relaxed: {
+    step: 0.35,
+    intro: 0.60,
+    leadIn: 0.45,
+    leadOut: 0.30,
+  },
+} as const;
+
+export type PacePreset = keyof typeof PACE_PRESETS;
+export const DEFAULT_PACE: PacePreset = "balanced";
+
+// Get current pace preset (checks URL in dev, otherwise default)
+export const getPacePreset = (): typeof PACE_PRESETS[PacePreset] => {
+  if (typeof window !== "undefined" && import.meta.env.DEV) {
+    const params = new URLSearchParams(window.location.search);
+    const pace = params.get("pace") as PacePreset | null;
+    if (pace && pace in PACE_PRESETS) return PACE_PRESETS[pace];
+  }
+  return PACE_PRESETS[DEFAULT_PACE];
+};
+
+// Current pace values (reactive to preset change via getPacePreset)
+export const getChallengeStepVH = () => getPacePreset().step;
+export const getChallengeIntroVH = () => getPacePreset().intro;
+export const getSolutionLeadInVH = () => getPacePreset().leadIn;
+export const getSolutionLeadOutVH = () => getPacePreset().leadOut;
+
+// ============================================================
+// SCROLL SPEED CONSTANTS (legacy - use getPacePreset() instead)
 // ============================================================
 // Challenge carousel: each card step scrolls this many viewport
 // heights. LOWER = FASTER (less scroll per card).
-// Previous: 12vh per card. Substantially faster: 4vh per card.
 export const CHALLENGE_STEP_VH = 4;
 
 // Challenge: dead-tail hold after the last card leaves (vh).
@@ -99,3 +145,13 @@ export const RING_CLEARANCE_PX = 24;
 export const CHALLENGE_REST_GAP_PX = 16;
 export const PROOF_SCALE_MAX = 2.2;
 export const PROBLEM_SCALE_VISUAL = 2;
+
+// Reticle position constants for each section
+export const RETICLE_POSITIONS = {
+  hero: { x: "right-of-center", y: "center", scale: 0.45, opacity: 1 },
+  proof: { corner: "bottom-right", scale: 2.2, opacity: 0.55 },
+  problem: { corner: "top-right", scale: 2.0, opacity: 0.5 },
+  solution: { corner: "top-left", scale: 2.0, opacity: 0.5 },
+  howItWorks: { corner: "bottom-right", scale: 2.0, opacity: 0.5 },
+  partners: { corner: "bottom-right", scale: 2.0, opacity: 0.5, fadeOut: true },
+} as const;

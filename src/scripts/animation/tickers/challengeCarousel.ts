@@ -1,11 +1,20 @@
 // ============================================================
-// Challenge (Problem) Carousel Ticker
+// Challenge (Problem) Carousel Ticker — Belt Implementation
+// Cards ride ONE belt around the reticle at top-right corner.
+// Position is one number u (in card pitches) as a function of scroll.
 // ============================================================
 
 import { gsap } from "gsap";
 import type { CardLayout, StageMetrics } from "../types";
-import { clamp01 } from "../utils";
-import { CHALLENGE_STEP_VH, CHALLENGE_TAIL_VH } from "../constants";
+import { clamp01, snapPx } from "../utils";
+import {
+  CHALLENGE_STEP_VH,
+  CHALLENGE_TAIL_VH,
+  BASE_PIN_VH,
+  HANDOFF_VH,
+  INTRO_VH,
+} from "../constants";
+import { computeChallengeBeltPosition, computeChallengeBeltU } from "../layout";
 
 interface ChallengeCarouselState {
   cards: HTMLElement[];
@@ -13,7 +22,6 @@ interface ChallengeCarouselState {
   stack: HTMLElement;
   layout: CardLayout;
   metrics: StageMetrics;
-  introEnd: number;
   st1: any; // ScrollTrigger
 }
 
@@ -23,9 +31,9 @@ export interface TickerController {
 }
 
 export const createChallengeCarouselTicker = (
-  state: ChallengeCarouselState
+  state: ChallengeCarouselState,
 ): TickerController => {
-  const { cards, viewport, stack, layout, metrics, introEnd, st1 } = state;
+  const { cards, viewport, stack, layout, metrics, st1 } = state;
   let tickerActive = false;
 
   const tick = () => {
@@ -33,65 +41,66 @@ export const createChallengeCarouselTicker = (
     if (!st1 || !st1.isActive) return;
 
     const y = window.scrollY;
-    if (y < introEnd) return;
+    const vh = window.innerHeight;
 
-    // Carousel progress: each card step = CHALLENGE_STEP_VH viewport heights
-    const carouselStart = introEnd;
-    const carouselEnd =
-      carouselStart + CHALLENGE_STEP_VH * window.innerHeight * cards.length;
-    const tailEnd = carouselEnd + CHALLENGE_TAIL_VH * window.innerHeight;
-
-    if (y >= tailEnd) return;
-
-    const carouselProgress = clamp01(
-      (y - carouselStart) / (carouselEnd - carouselStart)
+    // Compute belt parameter u from scroll
+    const u = computeChallengeBeltU(
+      y,
+      st1.start,
+      HANDOFF_VH,
+      INTRO_VH,
+      getChallengeStepVH(),
+      cards.length,
+      vh
     );
 
-    // Current card index (floating)
-    const floatingIndex = carouselProgress * (cards.length - 1);
-    const baseIndex = Math.floor(floatingIndex);
-    const frac = floatingIndex - baseIndex;
-
-    // Animate cards on arc
     const R = layout.rc;
     const cx = layout.cardsLeft + R;
     const cy = layout.topY0 - R;
 
     cards.forEach((card, i) => {
-      const slotTop = layout.restTops[i];
-      let angle: number;
-
-      if (i < baseIndex) {
-        // Card has exited - clamp at clip top
-        angle = -Math.PI / 2;
-      } else if (i === baseIndex) {
-        // Current card - interpolate
-        const startAngle = Math.asin(
-          Math.min(1, (layout.topY0 - slotTop) / R)
-        );
-        const endAngle = -Math.PI / 2;
-        angle = startAngle + (endAngle - startAngle) * frac;
-      } else {
-        // Card at rest
-        angle = Math.asin(
-          Math.min(1, (layout.topY0 + (i - baseIndex) * layout.pitch - slotTop) / R)
-        );
+      const pos = computeChallengeBeltPosition(i, layout, metrics, window.innerWidth);
+      if (!pos.visible) {
+        gsap.set(card, { visibility: "hidden" });
+        return;
       }
+      gsap.set(card, { visibility: "visible" });
 
-      const x = cx + R * Math.sin(angle);
-      const yPos = cy + R * Math.cos(angle);
-      const tx = x - (layout.cardsLeft + slotTop); // relative to stack
-      const ty = yPos - layout.topY0;
+      // Apply belt position with card text reveal based on belt index
+      const beltIndex = pos.beltIndex;
+      const S = layout.visibleCount;
+      const lastSlot = S - 1;
+
+      // Text reveal: over the last pitch of travel to the card's final slot
+      const slotJ = Math.min(i, lastSlot);
+      const textLocal = clamp01(1 - (beltIndex - slotJ));
 
       gsap.set(card, {
-        x: tx,
-        y: ty,
-        rotate: (angle + Math.PI / 2) * (180 / Math.PI),
+        x: pos.x,
+        y: pos.y,
+        visibility: "visible",
       });
+
+      // Title unit swipes up first, then masked sentence lines
+      const titleEl = card.querySelector(".challenge-note__link") as HTMLElement;
+      const bodyEl = card.querySelector(".challenge-note__body") as HTMLElement;
+      if (titleEl) {
+        gsap.set(titleEl, {
+          yPercent: (1 - textLocal) * 100,
+          autoAlpha: textLocal,
+        });
+      }
+      if (bodyEl) {
+        gsap.set(bodyEl, {
+          yPercent: Math.max(0, (1 - textLocal) * 100),
+          autoAlpha: textLocal,
+        });
+      }
     });
 
-    // Clip viewport
-    const clipY = layout.topY0 - (carouselProgress * layout.cardHeight * cards.length);
+    // Clip viewport: top follows the belt progress
+    const beltProgress = clamp01(u / (cards.length - 1));
+    const clipY = layout.topY0 - beltProgress * layout.cardHeight * cards.length;
     viewport.style.setProperty("--clip-y", `${clipY}px`);
   };
 
@@ -106,3 +115,6 @@ export const createChallengeCarouselTicker = (
     },
   };
 };
+
+// Import pace function (avoid circular dependency)
+import { getChallengeStepVH } from "../constants";
