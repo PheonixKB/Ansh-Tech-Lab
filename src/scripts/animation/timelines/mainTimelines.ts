@@ -142,8 +142,8 @@ export const buildMainTimelines = (
   tl1Ref.current.fromTo(
     ctx.reticleWrapper,
     {
-      x: 0,
-      y: 0,
+      x: () => cornerPoint("top-right", metrics.headerHeight).x - metrics.startCx - 100,
+      y: metrics.headerHeight,
       scale: heroStartScale,
       opacity: reticleOpacity,
       transformOrigin: "center center",
@@ -151,7 +151,7 @@ export const buildMainTimelines = (
     },
     {
       x: () => cornerPoint(PROOF_CORNER, metrics.headerHeight).x - metrics.startCx,
-      y: () => cornerPoint(PROOF_CORNER, metrics.headerHeight).y - metrics.startCy,
+      y: metrics.headerHeight,
       scale: () => metrics.proofScale,
       opacity: reticleOpacity * 0.55,
       duration: 0.4,
