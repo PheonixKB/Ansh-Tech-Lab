@@ -363,21 +363,50 @@ mm.add(stageQuery, () => {
   const FADE_EASE = (t: number) => t;
   // Hold length for section pins, same constant as pin 2 (Problem).
   const SECTION_HOLD_END = "+=100%";
-  // Challenge carousel: each card step scrolls this many viewport
-  // heights. Target card speed ratio ~1.0-1.3 (card moves about
-  // its own height per viewport of scroll). Tunable.
-  const CHALLENGE_STEP_VH = 22;
-  // Challenge: dead-tail hold after the last card leaves (vh).
-  // Pin releases shortly after the last card exits so the next
-  // section arrives right away. Tunable.
-  const CHALLENGE_TAIL_VH = 30;
-  // Solution carousel: scroll distance per card step (vh). Target
-  // card speed ratio ~1.0-1.3. Tunable.
-  const SOLUTION_STEP_VH = 22;
-  // Solution: lead-in hold before the carousel starts (vh).
-  const SOLUTION_LEAD_IN_VH = 5;
-  // Solution: lead-out hold after the last card leaves (vh).
-  const SOLUTION_LEAD_OUT_VH = 30;
+  // ---- Card pace (Challenge + Solution) ----------------------
+  // UNITS: every value below is a multiple of the viewport height
+  // (0.5 = half a screen of scrolling, 1 = one full screen). Do NOT
+  // enter percentages or "vh" numbers here: 22 means 22 screens.
+  //   step     scroll for the belt to advance ONE card (one pitch).
+  //            Card speed ratio = card pitch / (step * viewport
+  //            height); smaller step = faster cards.
+  //   intro    Challenge: hold with the heading and no card moving,
+  //            after the proof -> Problem hand-off.
+  //   leadIn   Solution: in-pin hold before the first card steps.
+  //   leadOut  Solution: hold after the last card has left.
+  const PACE_PRESETS = {
+    brisk: { step: 0.14, intro: 0.3, leadIn: 0.2, leadOut: 0.15 },
+    balanced: { step: 0.22, intro: 0.4, leadIn: 0.3, leadOut: 0.2 },
+    relaxed: { step: 0.35, intro: 0.6, leadIn: 0.45, leadOut: 0.3 },
+  } as const;
+  type PaceName = keyof typeof PACE_PRESETS;
+  const DEFAULT_PACE: PaceName = "balanced";
+  // Dev-only switch: ?pace=brisk|balanced|relaxed. The DEV guard is
+  // a build-time constant, so production bundles drop this branch.
+  const resolvePace = (): PaceName => {
+    if (import.meta.env.DEV) {
+      const q = new URLSearchParams(window.location.search).get("pace");
+      if (q && q in PACE_PRESETS) return q as PaceName;
+    }
+    return DEFAULT_PACE;
+  };
+  const PACE = PACE_PRESETS[resolvePace()];
+  // Per-section overrides (leave equal to PACE to share one pace).
+  const CHALLENGE_STEP_VH = PACE.step;
+  const SOLUTION_STEP_VH = PACE.step;
+  // Solution: in-pin lead-in and lead-out holds (viewport heights).
+  const SOLUTION_LEAD_IN_VH = PACE.leadIn;
+  const SOLUTION_LEAD_OUT_VH = PACE.leadOut;
+  // Solution pin: where the carousel starts, as a share of the pin
+  // length. Other holds keep the reference 0.72; Solution derives it
+  // from the lead-in so the cards begin stepping right after it.
+  const SOLUTION_HOLD_FRAC = () =>
+    SOLUTION_LEAD_IN_VH /
+    (SOLUTION_LEAD_IN_VH +
+      SOLUTION_STEP_VH * solutionCards.length +
+      SOLUTION_LEAD_OUT_VH);
+  const holdFracOf = (el: HTMLElement) =>
+    el === solutionSection ? SOLUTION_HOLD_FRAC() : 0.72;
   // One pinned stage (pin 1) carries hero -> proof -> Problem.
   // Its scroll length, in viewport heights: the original 4.5vh
   // hero/proof travel (BASE_PIN_VH) plus the in-place proof ->
@@ -390,7 +419,7 @@ mm.add(stageQuery, () => {
   // the right edge to the top-right corner under the header, and
   // the background crossfades with the reference fade.
   const HANDOFF_VH = 1;
-  const INTRO_VH = 1;
+  const INTRO_VH = PACE.intro;
   const BASE_PIN_VH = 4.5;
 
   const build = () => {
@@ -891,13 +920,17 @@ mm.add(stageQuery, () => {
           );
         }
         const pinDist = Math.max(1, stage.pin.end - stage.pin.start);
-        const holdStart = stage.pin.start + 0.72 * pinDist;
+        const frac = holdFracOf(stage.el);
+        const holdStart = stage.pin.start + frac * pinDist;
         if (y < holdStart) {
-          return 0.5 + clamp01((y - stage.pin.start) / (0.72 * pinDist)) * 0.22;
+          return (
+            0.5 +
+            clamp01((y - stage.pin.start) / Math.max(1, frac * pinDist)) * 0.22
+          );
         }
         return (
           0.72 +
-          clamp01((y - holdStart) / Math.max(1, pinDist - 0.72 * pinDist)) *
+          clamp01((y - holdStart) / Math.max(1, pinDist - frac * pinDist)) *
             0.28
         );
       }
@@ -1044,7 +1077,10 @@ mm.add(stageQuery, () => {
       const baseDist = Math.max(1, lm.handoffStart - st1.start);
       const holdStartOf = (stage: ScrollStage) => {
         if (!stage.pin) return topAtHeader(stage.el);
-        return stage.pin.start + 0.72 * (stage.pin.end - stage.pin.start);
+        return (
+          stage.pin.start +
+          holdFracOf(stage.el) * (stage.pin.end - stage.pin.start)
+        );
       };
       const boundaries: { start: number; end: number; toneAlt: boolean }[] = [
         {
@@ -1860,7 +1896,8 @@ mm.add(stageQuery, () => {
           ? solutionPin.start
           : solutionDocTop - headerBottom;
         const solutionHoldStart = solutionPin
-          ? solutionPin.start + 0.72 * (solutionPin.end - solutionPin.start)
+          ? solutionPin.start +
+            SOLUTION_HOLD_FRAC() * (solutionPin.end - solutionPin.start)
           : solutionAtHeader;
         const solutionHoldEnd = solutionPin
           ? solutionPin.end
@@ -2155,7 +2192,8 @@ mm.add(stageQuery, () => {
           ? solutionPin.start
           : solutionDocTop - metrics.headerHeight;
         const solutionHoldStart = solutionPin
-          ? solutionPin.start + 0.72 * (solutionPin.end - solutionPin.start)
+          ? solutionPin.start +
+            SOLUTION_HOLD_FRAC() * (solutionPin.end - solutionPin.start)
           : solutionAtHeader;
         const solutionHoldEnd = solutionPin
           ? solutionPin.end
@@ -2226,18 +2264,19 @@ mm.add(stageQuery, () => {
           const travel = Math.max(1, solutionHoldStart - st1.end);
           const p = gsap.utils.clamp(0, 1, (y - st1.end) / travel);
           u = -S + S * p;
-        } else if (y < solutionHoldEnd) {
-          // Intro hold and carousel within Solution pin
-          const carouselDist = Math.max(1, solutionHoldEnd - carouselStartY);
+        } else {
+          // Carousel: one step per card, SOLUTION_STEP_VH of scroll
+          // each, starting where the lead-in hold ends. After the
+          // last card has left, the pin's lead-out hold remains.
+          const carouselDist = Math.max(
+            1,
+            SOLUTION_STEP_VH * count * window.innerHeight,
+          );
           const cp = clamp01((y - carouselStartY) / carouselDist);
           const stepFloat = cp * count;
           const step = Math.min(count - 1, Math.floor(stepFloat));
           const localU = clamp01(stepFloat - step);
-          const moveRaw = localU;
-          u = step + moveRaw;
-        } else {
-          // Past Solution hold - keep at final carousel position
-          u = count - 1;
+          u = step + localU;
         }
         const clipTopAbs = solutionTopY0 - CHALLENGE_REST_GAP_PX;
         const lastSolState = new Map<number, {x: number; y: number; a: number}>();
