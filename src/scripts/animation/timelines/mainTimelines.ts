@@ -75,6 +75,36 @@ export const buildMainTimelines = (
   const tl1Ref = { current: timelines.tl1 };
   const tl2Ref = { current: timelines.tl2 };
 
+  // Explicit start states. Hero visible; every staged element
+  // hidden with autoAlpha (visibility hidden, not focusable).
+  // WP5: Wrapper authored at proof size. Hero start scale = 1/PROOF_SCALE_MAX.
+  gsap.set(heroText, { autoAlpha: 1, y: 0 });
+  gsap.set(ctx.reticleWrapper, {
+    x: 0,
+    y: 0,
+    scale: heroStartScale,
+    opacity: reticleOpacity,
+    transformOrigin: "center center",
+  });
+  gsap.set(proofBackground, { opacity: 0 });
+  // Eyebrow/heading words start masked below (yPercent 115);
+  // the eyebrow elements themselves stay visible containers.
+  // The Problem lead's lines start hidden in their masks via
+  // problemLeadReveal; the element is never hidden.
+  gsap.set(proofWords, { autoAlpha: 0, yPercent: 115 });
+  gsap.set(proofCards, { autoAlpha: 0, y: 40 });
+  gsap.set(problemEyebrow, { autoAlpha: 0 });
+  gsap.set(problemWords, { autoAlpha: 0, yPercent: 115 });
+  gsap.set(problemCards, { autoAlpha: 0, y: 40 });
+  // Solution start states (hidden until Problem -> Solution hand-off).
+  gsap.set(solutionEyebrow, { opacity: 0 });
+  gsap.set(solutionWords, { autoAlpha: 0, yPercent: 115 });
+  gsap.set(solutionEyebrowWords, { autoAlpha: 0, yPercent: 115 });
+  gsap.set(solutionCards, { autoAlpha: 0, y: 40 });
+
+  // Inline start states now replace the pre-build CSS hiding.
+  ctx.stage.classList.remove("is-prestaged");
+
   // ============================================================
   // PIN 1 timeline: Hero -> Proof. Duration exactly 1, so
   // positions below are progress values.
