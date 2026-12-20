@@ -752,23 +752,10 @@ mm.add(stageQuery, () => {
         body: body ? makeLineReveal(body, false) : noLineReveal,
       };
     });
-    // Solution lead lines (masked line reveal, like Problem).
-    const solutionLeadReveal: LineReveal = solutionLead
-      ? makeLineReveal(solutionLead, false)
-      : noLineReveal;
-    // Solution heading and eyebrow word splits (masked word reveals).
-    const solutionSplit = SplitText.create(solutionHeading, {
-      type: "words",
-      mask: "words",
-      aria: "auto",
-    });
-    const solutionWords = solutionSplit.words as HTMLElement[];
-    const solutionEyebrowSplit = SplitText.create(solutionEyebrow, {
-      type: "words",
-      mask: "words",
-      aria: "none",
-    });
-    const solutionEyebrowWords = solutionEyebrowSplit.words as HTMLElement[];
+    // Solution eyebrow, heading and lead are revealed by the hold
+    // timeline (buildHoldTimeline), which fades the elements and the
+    // heading words itself. No separate masked splits: nothing else
+    // would ever reveal them.
 
     // The two timelines share targets (proof elements, reticle).
     // They are therefore NOT attached to ScrollTriggers: a
@@ -1376,13 +1363,22 @@ mm.add(stageQuery, () => {
       // SMALL clip top: the lead's bottom edge, from the section top.
       let clipTop = 0;
       if (!isBig && solutionLead) {
-        let top = 0;
-        let node: HTMLElement | null = solutionLead;
-        while (node && node !== solutionSection) {
-          top += node.offsetTop;
-          node = node.offsetParent as HTMLElement | null;
+        // Clip below the lowest text element (lead or link row) so
+        // cards never show beside or behind the right-aligned links.
+        const textEls = [
+          solutionLead,
+          solutionSection.querySelector<HTMLElement>("ul[data-ix='small']"),
+        ];
+        for (const el of textEls) {
+          if (!el) continue;
+          let top = 0;
+          let node: HTMLElement | null = el;
+          while (node && node !== solutionSection) {
+            top += node.offsetTop;
+            node = node.offsetParent as HTMLElement | null;
+          }
+          clipTop = Math.max(clipTop, top + el.offsetHeight);
         }
-        clipTop = top + solutionLead.offsetHeight;
       }
       solutionTopY0 =
         metrics.headerHeight + (isBig ? 0 : clipTop) + CHALLENGE_REST_GAP_PX;
@@ -1486,8 +1482,6 @@ mm.add(stageQuery, () => {
       gsap.set(problemCards, { autoAlpha: 0, y: 40 });
       // Solution start states (hidden until Problem -> Solution hand-off).
       gsap.set(solutionEyebrow, { opacity: 0 });
-      gsap.set(solutionWords, { autoAlpha: 0, yPercent: 115 });
-      gsap.set(solutionEyebrowWords, { autoAlpha: 0, yPercent: 115 });
       gsap.set(solutionCards, { autoAlpha: 0, y: 40 });
 
       // Inline start states now replace the pre-build CSS hiding.
@@ -1808,8 +1802,26 @@ mm.add(stageQuery, () => {
             0.36,
           );
         }
+        // How it works: the three steps light up in order across the
+        // hold (starts 0.40 / 0.55 / 0.70, 0.1 each). Scrubbed via the
+        // --lit custom property so it reverses exactly.
+        const steps =
+          el === howSection
+            ? gsap.utils.toArray<HTMLElement>(
+                el.querySelectorAll("[data-step]"),
+              )
+            : [];
+        steps.forEach((step, i) => {
+          tl.fromTo(
+            step,
+            { "--lit": 0, immediateRender: false },
+            { "--lit": 1, duration: 0.1, ease: "none" },
+            0.4 + i * 0.15,
+          );
+        });
         tl.to({}, { duration: 0.08, ease: "none" }, 0.92);
         stage.tl = tl;
+        if (steps.length) gsap.set(steps, { "--lit": 0 });
         if (eyebrow) gsap.set(eyebrow, { opacity: 0, y: 28 });
         if (words.length) gsap.set(words, { opacity: 0, y: 32 });
         if (lead) gsap.set(lead, { opacity: 0, y: 24 });
@@ -1902,6 +1914,13 @@ mm.add(stageQuery, () => {
         const solutionHoldEnd = solutionPin
           ? solutionPin.end
           : Math.max(solutionAtHeader, solutionDocTop + solutionHeight - vh);
+        const howPin = holdStages[1]?.pin;
+        const partnersPin = holdStages[2]?.pin;
+        const howPinStart = howPin ? howPin.start : solutionHoldEnd + vh;
+        const howHoldEnd = howPin ? howPin.end : howPinStart + vh;
+        const partnersPinStart = partnersPin
+          ? partnersPin.start
+          : howHoldEnd + vh;
         let centreX = viewportW;
         let centreY: number;
         let scale = metrics.problemScale;
@@ -1945,15 +1964,39 @@ mm.add(stageQuery, () => {
           // corner just under the header.
           centreX = 0;
           centreY = headerBottom;
+        } else if (scrollY < howHoldEnd) {
+          // Solution -> How it works: reticle travels down the left
+          // edge, then along the bottom edge, to the bottom-right
+          // corner (two legs, sized by distance, linear). Finishes
+          // over FADE_SHARE of the span so it is settled before the
+          // How it works pin starts. Then it stays fixed there
+          // through the How it works hold.
+          const travel = Math.max(1, howPinStart - solutionHoldEnd);
+          const p = gsap.utils.clamp(
+            0,
+            1,
+            (scrollY - solutionHoldEnd) / (FADE_SHARE * travel),
+          );
+          const leg1 = Math.max(1, vh - headerBottom);
+          const leg2 = Math.max(1, viewportW);
+          const frac1 = leg1 / (leg1 + leg2);
+          if (p < frac1) {
+            centreX = 0;
+            centreY = headerBottom + leg1 * (p / frac1);
+          } else {
+            centreX = leg2 * ((p - frac1) / (1 - frac1));
+            centreY = vh;
+          }
         } else {
-          // After Solution pin: reticle leaves with the page and
-          // fades out before section 04 (How it works).
-          centreX = 0;
-          centreY = headerBottom - (scrollY - solutionHoldEnd);
+          // Partners: reticle stays in the bottom-right corner and
+          // fades 0.5x -> 0 from the end of the How it works hold
+          // until the Partners pin starts. It does not scroll away.
+          centreX = viewportW;
+          centreY = vh;
           const fadeP = gsap.utils.clamp(
             0,
             1,
-            (scrollY - solutionHoldEnd) / (0.4 * vh),
+            (scrollY - howHoldEnd) / Math.max(1, partnersPinStart - howHoldEnd),
           );
           opacity = gsap.utils.interpolate(reticleOpacity * 0.5, 0, fadeP);
           hidden = fadeP >= 1;
@@ -2121,7 +2164,10 @@ mm.add(stageQuery, () => {
           u = step + moveRaw;
         }
         const clipTopAbs = challengeTopY0 - CHALLENGE_REST_GAP_PX;
-        const lastCardState = new Map<number, {x: number; y: number; a: number}>();
+        const lastCardState = new Map<
+          number,
+          { x: number; y: number; a: number }
+        >();
         problemCards.forEach((card, index) => {
           const i = index - u;
           const corner = beltCorner(i);
@@ -2140,7 +2186,7 @@ mm.add(stageQuery, () => {
           if (prev && prev.x === nx && prev.y === ny && prev.a === na) {
             return;
           }
-          lastCardState.set(index, {x: nx, y: ny, a: na});
+          lastCardState.set(index, { x: nx, y: ny, a: na });
           gsap.set(card, {
             x: nx,
             y: ny,
@@ -2213,7 +2259,9 @@ mm.add(stageQuery, () => {
           const circleX = (cornerY: number) => {
             const dyC = cornerY - metrics.headerHeight;
             const inside = solutionRc * solutionRc - dyC * dyC;
-            return inside > 0 ? Math.sqrt(inside) : 0;
+            // Below the end of the ring arc the circle gives 0; keep
+            // resting cards 16px off the screen edge instead.
+            return Math.max(16, inside > 0 ? Math.sqrt(inside) : 0);
           };
           if (i <= lastSlot) {
             const cornerY = solutionTopY0 + i * solutionPitch;
@@ -2279,7 +2327,10 @@ mm.add(stageQuery, () => {
           u = step + localU;
         }
         const clipTopAbs = solutionTopY0 - CHALLENGE_REST_GAP_PX;
-        const lastSolState = new Map<number, {x: number; y: number; a: number}>();
+        const lastSolState = new Map<
+          number,
+          { x: number; y: number; a: number }
+        >();
         solutionCards.forEach((card, index) => {
           const i = index - u;
           const corner = beltCorner(i);
@@ -2298,7 +2349,7 @@ mm.add(stageQuery, () => {
           if (prev && prev.x === nx && prev.y === ny && prev.a === na) {
             return;
           }
-          lastSolState.set(index, {x: nx, y: ny, a: na});
+          lastSolState.set(index, { x: nx, y: ny, a: na });
           gsap.set(card, {
             x: nx,
             y: ny,
@@ -2389,8 +2440,6 @@ mm.add(stageQuery, () => {
       problemSplit.revert();
       proofEyebrowSplit.revert();
       problemEyebrowSplit.revert();
-      solutionSplit?.revert();
-      solutionEyebrowSplit?.revert();
       lineSplits.forEach((split) => split.revert());
       holdSplits.forEach((split) => split.revert());
       bgLayer.remove();

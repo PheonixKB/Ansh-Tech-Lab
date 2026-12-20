@@ -1162,16 +1162,18 @@
   .home-page:has(.hero-stage.is-staged)
     [data-section="solution"]
     .solution-text {
-    width: calc(30vw - 1.5rem);
-    margin-left: 2rem;
-    text-align: left;
-    max-width: 30ch;
+    width: 30vw;
+    margin-left: auto;
+    margin-right: 1.5rem;
+    text-align: right;
+    max-width: none;
   }
   .home-page:has(.hero-stage.is-staged)
     [data-section="solution"]
     .solution-text
     h2 {
-    max-width: 26ch;
+    max-width: 100%;
+    margin-left: auto;
   }
   .home-page:has(.hero-stage.is-staged)
     [data-section="solution"]
@@ -1197,10 +1199,30 @@
   .home-page:has(.hero-stage.is-staged)
     [data-section="solution"]
     .solution-text {
-    width: calc(30vw - 1.5rem);
-    margin-left: 2rem;
-    text-align: left;
-    max-width: 30ch;
+    width: 34vw;
+    margin-left: auto;
+    margin-right: 1.5rem;
+    text-align: right;
+    max-width: none;
+  }
+}
+/* Tablet (768-1023): narrower right-aligned block, 40vw. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-text {
+    width: 40vw;
+    margin-left: auto;
+    margin-right: 1.5rem;
+    text-align: right;
+    max-width: none;
+  }
+  .home-page:has(.hero-stage.is-staged)
+    [data-section="solution"]
+    .solution-text
+    ul[data-ix="small"] {
+    justify-content: flex-end;
+    flex-wrap: wrap;
   }
 }
 @media (min-width: 1200px) {
@@ -1222,8 +1244,9 @@
 .home-page:has(.hero-stage.is-staged)
   [data-section="solution"]
   [data-ix="lead"] {
-  max-width: 60ch;
+  max-width: 34ch;
   margin-left: auto;
+  text-align: right;
 }
 
 /* Solution eyebrow, staged: top-RIGHT corner of the section
@@ -1652,4 +1675,51 @@ header {
   .hero-stage__fixed-layer {
     display: none;
   }
+}
+
+/* How it works steps: opaque alt-tone cards (the reticle ring passes
+   behind them, never behind text). --lit (0..1) is scrubbed by the hold
+   timeline in staged mode; it defaults to 1 so the fallback and no-JS
+   layouts show every step lit. */
+[data-section="how-it-works"] [data-step] {
+  --lit: 1;
+  padding: 1.75rem;
+  border: 1px solid var(--color-line);
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-10) calc(var(--lit) * 100%),
+    var(--color-alt)
+  );
+}
+[data-section="how-it-works"] [data-step]::before {
+  top: -1px;
+  left: -1px;
+  height: 2px;
+  background: color-mix(
+    in srgb,
+    var(--color-accent) calc(var(--lit) * 100%),
+    var(--color-line-strong)
+  );
+}
+[data-section="how-it-works"] [data-step] > p:first-child {
+  color: color-mix(
+    in srgb,
+    var(--color-accent-text) calc(var(--lit) * 100%),
+    var(--color-faint)
+  );
+}
+[data-section="how-it-works"] [data-step]:hover {
+  background-color: var(--color-accent-10);
+}
+@media (min-width: 1024px) {
+  [data-section="how-it-works"] [data-ix="lead"] {
+    margin-bottom: 4.5rem;
+  }
+}
+
+/* Solution lead: 24px gap above the link row (staged, right-aligned). */
+.home-page:has(.hero-stage.is-staged)
+  [data-section="solution"]
+  [data-ix="lead"] {
+  margin-bottom: 1.5rem;
 }
