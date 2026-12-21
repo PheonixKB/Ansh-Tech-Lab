@@ -1723,3 +1723,13 @@ header {
   [data-ix="lead"] {
   margin-bottom: 1.5rem;
 }
+
+/* Fade-out transition for home page texts (fallback for reduced motion or non-JS) */
+.fade-out {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-out {
+    transition: opacity 0.01s;
+  }
+}
