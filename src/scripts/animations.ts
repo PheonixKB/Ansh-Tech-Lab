@@ -2580,9 +2580,23 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
       });
 
       if (eyebrows.length) {
+        const eyebrowWords = eyebrows.flatMap((element) => {
+          const split = SplitText.create(element, {
+            type: "words",
+            aria: "none",
+          });
+          splits.push(split);
+          return split.words as HTMLElement[];
+        });
         timeline.from(
-          eyebrows,
-          { autoAlpha: 0, y: 24, duration: 0.8, stagger: { amount: 0.8 } },
+          eyebrowWords,
+          {
+            autoAlpha: 0,
+            yPercent: 115,
+            duration: 0.8,
+            stagger: { amount: 0.8 },
+            ease: "none",
+          },
           0,
         );
       }
@@ -2598,7 +2612,13 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
         });
         timeline.from(
           words,
-          { autoAlpha: 0, y: 32, duration: 0.8, stagger: { amount: 0.8 } },
+          {
+            autoAlpha: 0,
+            yPercent: 115,
+            duration: 0.8,
+            stagger: { amount: 0.8 },
+            ease: "none",
+          },
           0,
         );
       }
