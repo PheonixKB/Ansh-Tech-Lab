@@ -183,7 +183,12 @@ mm.add(stageQuery, () => {
   // Marking them now makes the generic reveal skip them (it runs
   // at module evaluation, before the deferred build measures fit);
   // the build gives each one its own reveal whether pinned or not.
-  const holdSections = [solutionSection, howSection, faqSection, ctaSection];
+  const holdSections = [
+    solutionSection,
+    howSection,
+    partnersSection,
+    faqSection,
+  ];
   holdSections.forEach((section) => section.classList.add("is-staged"));
 
   let active = true;
@@ -349,7 +354,6 @@ mm.add(stageQuery, () => {
     { el: howSection, toneAlt: false, fits: false, pin: null, tl: null },
     { el: partnersSection, toneAlt: true, fits: false, pin: null, tl: null },
     { el: faqSection, toneAlt: false, fits: false, pin: null, tl: null },
-    { el: ctaSection, toneAlt: true, fits: false, pin: null, tl: null },
   ];
   const pinnedByEl = new Map<HTMLElement, HoldStage>();
   const holdSplits: SplitText[] = [];
@@ -575,6 +579,7 @@ mm.add(stageQuery, () => {
       fixedLayer.remove();
       stage.classList.remove("is-staged", "is-prestaged");
       problem.classList.remove("is-staged");
+      holdSections.forEach((section) => section.classList.remove("is-staged"));
       document.documentElement.style.removeProperty("--hero-header-height");
       smoother?.kill();
       smoother = null;
@@ -2577,7 +2582,7 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
       if (eyebrows.length) {
         timeline.from(
           eyebrows,
-          { autoAlpha: 0, scale: 0.9, duration: 0.8, stagger: { amount: 0.8 } },
+          { autoAlpha: 0, y: 24, duration: 0.8, stagger: { amount: 0.8 } },
           0,
         );
       }
@@ -2593,7 +2598,7 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
         });
         timeline.from(
           words,
-          { autoAlpha: 0, scale: 0.9, duration: 0.8, stagger: { amount: 0.8 } },
+          { autoAlpha: 0, y: 32, duration: 0.8, stagger: { amount: 0.8 } },
           0,
         );
       }
@@ -2603,7 +2608,7 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
           large,
           {
             autoAlpha: 0,
-            scale: 0.9,
+            y: 36,
             duration: 0.7,
             stagger: { each: 0.15 },
             clearProps: "opacity,visibility,transform",
@@ -2617,7 +2622,7 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
           small,
           {
             autoAlpha: 0,
-            scale: 0.8,
+            y: 24,
             duration: 0.7,
             stagger: { each: 0.15 },
             clearProps: "opacity,visibility,transform",

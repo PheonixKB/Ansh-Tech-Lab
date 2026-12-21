@@ -96,18 +96,21 @@
     scroll-behavior: smooth;
   }
   body {
-    font-family: var(--font-sans);
+    font-family: var(--font-heading);
     font-size: 0.9375rem;
     line-height: 1.8;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Headings: black, bold monospace */
+  /* Headings: Chakra Petch, black, bold. Global across every page
+     (home, solutions, about, contact, security) so typography is
+     consistent site-wide. */
   h1,
   h2,
   h3,
   h4 {
+    font-family: var(--font-heading);
     color: var(--color-heading);
     font-weight: 700;
     line-height: 1.2;
@@ -1435,14 +1438,14 @@
 .partner-track {
   position: absolute;
   top: 50%;
-  left: 0;
+  left: 50%;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
   width: max-content;
   height: 100%;
-  transform: none;
+  transform: translateX(-50%);
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -1726,7 +1729,9 @@ header {
 
 /* Fade-out transition for home page texts (fallback for reduced motion or non-JS) */
 .fade-out {
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .fade-out {
