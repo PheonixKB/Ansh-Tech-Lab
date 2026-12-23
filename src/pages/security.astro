@@ -1,0 +1,70 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { withBase } from "../utils/url";
+---
+
+<Layout
+  title="Security"
+  description="How Ansh Tech Labs handles data, access and security."
+>
+  <section class="section hero-glow pb-12 pt-16 md:pt-24">
+    <div class="container-site">
+      <p data-ix="eyebrow" class="eyebrow">
+        Security
+      </p>
+      <h1 class="mb-6 max-w-3xl">Security and data handling.</h1>
+      <p data-ix="lead" class="max-w-2xl text-lg text-muted">
+        Our tools are built for regulated environments. Data handling, access
+        control and operational safety are documented and reviewed before any
+        product is offered to a customer.
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-alt">
+    <div class="container-site">
+      <p data-ix="eyebrow" class="eyebrow">
+        01
+      </p>
+      <h2 class="mb-4 max-w-3xl">Principles</h2>
+      <p data-ix="lead" class="max-w-3xl text-xl text-muted">
+        Minimal data retention, least-privilege access, and clear separation
+        between collection, analysis and reporting. We do not publish real case
+        data, client names or operational details.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <p data-ix="eyebrow" class="eyebrow">
+        02
+      </p>
+      <h2 class="mb-12 max-w-3xl">Questions</h2>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div data-ix="large" class="card">
+          <h3 class="mb-3 text-2xl">Where is data stored?</h3>
+          <p class="text-muted">
+            Deployment options are discussed per engagement. No case data is
+            uploaded to this site.
+          </p>
+        </div>
+        <div data-ix="large" class="card">
+          <h3 class="mb-3 text-2xl">Who can access tools?</h3>
+          <p class="text-muted">
+            Access is granted per team and per engagement under least privilege.
+          </p>
+        </div>
+      </div>
+      <p data-ix="large" class="mt-8 text-muted">
+        <a
+          href={withBase("/contact/")}
+          class="text-accent-text underline underline-offset-4"
+        >
+          Contact us
+        </a>{" "}
+        for the current security documentation and deployment details.
+      </p>
+    </div>
+  </section>
+</Layout>

@@ -1,46 +1,102 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
+import { withBase } from "../utils/url";
 
-const title = 'About Ansh Tech Labs';
-const description = 'A specialized technology hub for digital investigation.';
+const title = "About Ansh Tech Labs";
+const description = "A specialized technology hub for digital investigation.";
 
 const expertise = [
-  { title: 'White-hat hackers', body: 'Ethical security research and vulnerability discovery.' },
-  { title: 'Forensic analysts', body: 'Digital evidence examination and case construction.' },
-  { title: 'Software engineers', body: 'Building scalable forensic platforms and automation.' },
+  {
+    title: "White-hat hackers",
+    body: "Ethical security research and vulnerability discovery.",
+  },
+  {
+    title: "Forensic analysts",
+    body: "Digital evidence examination and case construction.",
+  },
+  {
+    title: "Software engineers",
+    body: "Building scalable forensic platforms and automation.",
+  },
 ];
 
 const audiences = [
-  { title: 'Law Enforcement Agencies', body: 'End-to-end evidence collection and analysis pipelines.' },
-  { title: 'Corporate Security Teams', body: 'Monitoring OSINT and threat intelligence to prevent data breaches.' },
+  {
+    title: "Law Enforcement Agencies",
+    body: "End-to-end evidence collection and analysis pipelines.",
+  },
+  {
+    title: "Corporate Security Teams",
+    body: "Monitoring OSINT and threat intelligence to prevent data breaches.",
+  },
+];
+
+const principles = [
+  "Precision in data. Clarity in evidence.",
+  "No case evidence, personal identifiers or sensitive operational details in shared material.",
 ];
 ---
 
 <Layout title={title} description={description}>
-  <section class="section hero-glow pb-12 pt-16 md:pt-24">
-    <div class="container-site">
-      <p data-ix="eyebrow" class="eyebrow">About</p>
-      <h1 class="mb-6 max-w-5xl">A specialized technology hub for digital investigation.</h1>
-      <p data-ix="lead" class="max-w-2xl text-lg text-muted">
-        We develop advanced forensic tools and cyber intelligence platforms that bridge the gap between complex digital data and actionable legal evidence.
-      </p>
+  <section
+    class="section screen hero-static"
+    data-static
+    data-section="about-hero"
+  >
+    <div class="container-site grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+      <div>
+        <p data-ix="eyebrow" class="eyebrow">
+          About
+        </p>
+        <h1 class="mb-6 max-w-5xl">
+          A specialized technology hub for digital investigation.
+        </h1>
+        <p data-ix="lead" class="max-w-2xl text-lg text-muted">
+          We develop advanced forensic tools and cyber intelligence platforms
+          that bridge the gap between complex digital data and actionable legal
+          evidence.
+        </p>
+      </div>
+      <img
+        src={withBase("/about/mission.svg")}
+        alt="Abstract illustration of a document examined with a magnifying glass"
+        width="900"
+        height="600"
+        loading="eager"
+        decoding="async"
+        class="h-auto w-full border border-line"
+      />
     </div>
   </section>
 
-  <section class="section bg-alt">
-    <div class="container-site">
-      <p data-ix="eyebrow" class="eyebrow">01</p>
+  <section class="section screen bg-alt" data-section="about-mission">
+    <div>
+      <p data-ix="eyebrow" class="eyebrow">
+        01
+      </p>
       <h2 class="mb-4 max-w-3xl">Our mission</h2>
       <p data-ix="lead" class="max-w-3xl text-xl text-muted">
-        Building precise, reliable tools for the investigation community. Every solution is designed with the investigator's workflow in mind.
+        Building precise, reliable tools for the investigation community. Every
+        solution is designed with the investigator's workflow in mind.
       </p>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section screen" data-section="about-expertise">
     <div class="container-site">
-      <p data-ix="eyebrow" class="eyebrow">02</p>
+      <p data-ix="eyebrow" class="eyebrow">
+        02
+      </p>
       <h2 class="mb-12 max-w-3xl">Expertise</h2>
+      <img
+        src={withBase("/about/expertise.svg")}
+        alt="Abstract illustration of three layered panels representing research, analysis and engineering"
+        width="900"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        class="mb-12 h-auto w-full border border-line"
+      />
       <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
         {expertise.map((e) => (
           <div data-ix="large" class="card">
@@ -52,31 +108,61 @@ const audiences = [
     </div>
   </section>
 
-  <section class="section bg-alt">
-    <div class="container-site">
-      <p data-ix="eyebrow" class="eyebrow">03</p>
-      <h2 class="mb-12 max-w-3xl">Who we serve</h2>
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {audiences.map((a) => (
-          <div data-ix="large" class="card">
-            <h3 class="mb-3 text-2xl">{a.title}</h3>
-            <p class="text-muted">{a.body}</p>
-          </div>
-        ))}
+  <section class="section screen bg-alt" data-section="about-audiences">
+    <div class="container-site grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+      <div>
+        <p data-ix="eyebrow" class="eyebrow">
+          03
+        </p>
+        <h2 class="mb-12 max-w-3xl">Who we serve</h2>
+        <div class="grid grid-cols-1 gap-6">
+          {audiences.map((a) => (
+            <div data-ix="large" class="card">
+              <h3 class="mb-3 text-2xl">{a.title}</h3>
+              <p class="text-muted">{a.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
+      <img
+        src={withBase("/about/audiences.svg")}
+        alt="Abstract illustration of two groups connected by a shared network"
+        width="900"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        class="h-auto w-full border border-line"
+      />
     </div>
   </section>
 
-  <section class="section">
+  <section class="section screen" data-section="about-how-we-work">
     <div class="container-site">
-      <p data-ix="eyebrow" class="eyebrow">04</p>
+      <p data-ix="eyebrow" class="eyebrow">
+        04
+      </p>
       <h2 class="mb-4 max-w-3xl">How we work</h2>
       <p data-ix="lead" class="mb-4 max-w-3xl text-xl text-text">
-        <strong class="font-medium">Precision in data.</strong> Clarity in evidence. Our principles guide every tool we build and every investigation we support.
+        <strong class="font-medium">Precision in data.</strong> Clarity in
+        evidence. Our principles guide every tool we build and every
+        investigation we support.
       </p>
-      <p data-ix="large" class="max-w-3xl text-muted">
-        Please do not include case evidence, personal identifiers or sensitive operational details.
-      </p>
+      <img
+        src={withBase("/about/how-we-work.svg")}
+        alt="Abstract illustration of a four-step workflow connected by arrows"
+        width="900"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        class="mb-12 h-auto w-full border border-line"
+      />
+      <ul class="max-w-3xl space-y-3 text-muted">
+        {principles.map((principle) => (
+          <li data-ix="small" class="border-l-2 border-accent pl-4">
+            {principle}
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 </Layout>

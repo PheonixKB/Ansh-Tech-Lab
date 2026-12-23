@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img">
+  <title>Expertise across research, analysis and engineering</title>
+  <desc>Abstract illustration of three layered panels representing research, analysis and software engineering.</desc>
+  <g fill="none" stroke-linecap="square">
+    <rect x="120" y="140" width="660" height="320" stroke="#222226" stroke-width="4"/>
+    <rect x="170" y="190" width="560" height="90" stroke="#449CF8" stroke-width="6"/>
+    <rect x="170" y="320" width="560" height="90" stroke="#449CF8" stroke-width="6"/>
+    <path d="M220 235 l28 28 l60 -70" stroke="#222226" stroke-width="10"/>
+    <path d="M220 365 l28 28 l60 -70" stroke="#222226" stroke-width="10"/>
+    <path d="M640 235 h60 M640 365 h60" stroke="#222226" stroke-width="10"/>
+    <path d="M450 140 v-40 M450 140 h-40 M450 140 h40" stroke="#6B6B72" stroke-width="8"/>
+  </g>
+</svg>
