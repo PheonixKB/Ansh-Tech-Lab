@@ -56,6 +56,49 @@ for (const path of paths) {
   });
 }
 
+test("footer content is visible at scroll 0 and at max scroll", async ({
+  page,
+}) => {
+  const checkFooter = async () => {
+    const footer = page.locator("footer");
+    await expect(footer).toBeVisible();
+    const state = await footer.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const links = [...el.querySelectorAll("a")];
+      return {
+        opacity: cs.opacity,
+        visibility: cs.visibility,
+        links: links.map((a) => {
+          const s = getComputedStyle(a);
+          const r = a.getBoundingClientRect();
+          return {
+            opacity: s.opacity,
+            visibility: s.visibility,
+            hidden: r.width === 0 || r.height === 0,
+          };
+        }),
+      };
+    });
+    expect(state.opacity).toBe("1");
+    expect(state.visibility).toBe("visible");
+    expect(state.links.length).toBeGreaterThan(0);
+    expect(
+      state.links.every(
+        (l) => l.opacity === "1" && l.visibility === "visible" && !l.hidden,
+      ),
+    ).toBe(true);
+  };
+
+  for (const path of ["/", "/privacy/"]) {
+    await page.goto(path);
+    await checkFooter();
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await checkFooter();
+  }
+});
+
 test("CSP meta tag is present and the contact form cannot post", async ({
   page,
 }) => {
