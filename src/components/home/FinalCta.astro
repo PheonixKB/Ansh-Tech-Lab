@@ -1,0 +1,29 @@
+---
+import { withBase } from "../../utils/url";
+import { cta } from "../../data/home";
+---
+
+<!-- CTA Section -->
+<section
+  data-section="cta"
+  class="section py-8 md:py-10 lg:py-12 lg:max-w-[1100px] mx-auto"
+  style="min-height: auto"
+>
+  <div class="container-site">
+    <div class="bg-band flex flex-col lg:flex-row lg:items-center lg:justify-center lg:gap-12 mb-12 text-center">
+      <div>
+        <p class="eyebrow">{cta.eyebrow}</p>
+        <h2 class="mb-4">{cta.title}</h2>
+        <p class="text-muted">{cta.body}</p>
+      </div>
+      <div class="flex flex-col lg:flex-row gap-4">
+        <a href={withBase(cta.primary.href)} class="btn btn-primary">
+          {cta.primary.label}
+        </a>
+        <a href={withBase(cta.secondary.href)} class="btn btn-secondary">
+          {cta.secondary.label}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

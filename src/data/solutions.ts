@@ -26,9 +26,10 @@ export const solutions: Solution[] = [
     sub: "An OSINT platform for deep web monitoring and correlation. Bring fragmented open-source information into a clearer investigative context.",
     designedFor: "Law enforcement investigators & corporate security teams",
     coreFocus: "Deep web monitoring · Open-source correlation",
+    // TODO(content): draft Problem-section copy (all four challenges), pending admin approval.
     challenge: {
-      title: "Scattered sources can hide the bigger picture.",
-      body: "Relevant information rarely lives in one place. Investigators and security teams need to move beyond isolated signals to understand how sources, entities and activity connect.",
+      title: "Scattered open sources",
+      body: "Relevant signals sit across the surface, deep and dark web, and rarely line up on their own.",
     },
     capabilities: [
       {
@@ -73,8 +74,8 @@ export const solutions: Solution[] = [
     designedFor: "Police, forensic laboratories & government investigators",
     coreFocus: "UAV data extraction · Flight path reconstruction",
     challenge: {
-      title: "A recovered drone is only the starting point.",
-      body: "The investigative value lies in its data. Extracting relevant information and reconstructing flight activity helps investigators understand where a UAV has been and how it relates to a case.",
+      title: "Locked drone hardware",
+      body: "Flight paths, GPS waypoints and media logs stay inside captured drones, often behind encryption.",
     },
     capabilities: [
       {
@@ -119,8 +120,8 @@ export const solutions: Solution[] = [
     designedFor: "Field investigation units & law enforcement teams",
     coreFocus: "Fingerprint collection · Field biometric capture",
     challenge: {
-      title: "Critical evidence starts at the point of capture.",
-      body: "Field investigators need specialized tools to collect biometric evidence as part of a structured evidence workflow. The quality and context of collection matter long before analysis begins.",
+      title: "Difficult field surfaces",
+      body: "Prints on challenging surfaces are hard to lift and capture cleanly at the scene.",
     },
     capabilities: [
       {
@@ -172,8 +173,8 @@ export const solutions: Solution[] = [
     designedFor: "Police, government investigators & forensic laboratories",
     coreFocus: "Custom intelligence modules · Crypto tracking",
     challenge: {
-      title: "Specialized cases need more than generic tooling.",
-      body: "Different agencies work with different data, priorities and investigative processes. Custom intelligence modules help align technical capability with the operational questions at hand.",
+      title: "Hidden crypto trails",
+      body: "Cryptocurrency movements and encrypted communications are hard to follow without purpose-built tools.",
     },
     capabilities: [
       {

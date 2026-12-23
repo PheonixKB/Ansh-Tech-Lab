@@ -1,0 +1,31 @@
+---
+// Section 3 of 7: Problem statement. Shows the visitor what they are dealing with.
+// The four points come from each solution's `challenge.title` and `challenge.body` in solutions.ts.
+// Uses the shared CarouselSection component (top-right corner, text on left).
+import CarouselSection from './CarouselSection.astro';
+import { problem } from '../../data/home';
+import { solutions } from '../../data/solutions';
+
+const cards = solutions.map((s, i) => ({
+  index: i,
+  number: String(i + 1).padStart(2, '0'),
+  category: s.challenge.title,
+  name: s.name,
+  blurb: s.challenge.body,
+  href: `/solutions/${s.slug}/`,
+}));
+---
+
+<CarouselSection
+  corner="top-right"
+  side="left-column"
+  eyebrow={problem.eyebrow}
+  title={problem.title}
+  lead={problem.lead}
+  cards={cards}
+  sectionId="problem"
+  viewportClass="challenge-viewport"
+  stackClass="challenge-stack flex flex-col gap-6"
+  textClass="problem-text"
+  variant="problem"
+/>

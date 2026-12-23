@@ -1,0 +1,559 @@
+---
+// Section 05: Trusted contributors & partners — flat horizontal logo marquee.
+//
+// Replaces the 3D cylinder carousel with a seamless, single-row, right-to-left
+// marquee that scrolls by itself. See src/design/home/06 Partners.md.
+//
+// Security (security.md 5, 6.4, 6.6): a tile shows an  only when
+// data/partners.ts has logoApproved true AND the sanitized local file exists
+// in public/partners/ (admin-provided, metadata stripped). Otherwise the tile
+// shows the organisation's name as text. No image is copied from or hotlinked
+// to the live site. Partner names and any logos need the admins' written
+// approval (Harsh Panchal, Jay Makwana); INTERPOL needs written permission in
+// particular and is excluded while showName is false.
+//
+// The semantic <ul> is the single readable list (one li per visible partner,
+// in data order, logo alt = partner name). The visual marquee is hidden from
+// assistive tech (track is aria-hidden, clones carry alt="").
+//
+// Fallbacks (reduced motion, S / Short, no JavaScript): the <ul> shows as a
+// static responsive grid; the marquee stays hidden.
+import { visiblePartners } from "../../data/partners";
+import { partners } from "../../data/home";
+
+// Intrinsic logo dimensions (px), used for width/height attributes so the
+// browser reserves the right space before the image loads (CLS 0).
+const DIMS: Record<string, { w: number; h: number }> = {
+  nfsu: { w: 3300, h: 1167 },
+  coedf: { w: 522, h: 732 },
+  ccoe: { w: 1232, h: 506 },
+  "i-hub": { w: 300, h: 129 },
+  siic: { w: 1324, h: 259 },
+  dsciw: { w: 2841, h: 1456 },
+  "n-coe": { w: 1073, h: 364 },
+};
+
+const set = visiblePartners.map((partner) => ({
+  id: partner.id,
+  src: partner.logoApproved && partner.logo ? "/partners/" + partner.logo : "",
+  name: partner.name,
+}));
+---
+
+<section data-section="partners" class="section bg-alt scroll-mt-20">
+  <div class="container-site">
+    <p data-ix="eyebrow" class="eyebrow">
+      {partners.eyebrow}
+    </p>
+    <h2 data-ix="title" class="uppercase">
+      {partners.title}
+    </h2>
+    <p data-ix="lead" class="lead text-muted">
+      Partners and contributors, not customers or deployments.
+    </p>
+  </div>
+
+  <!--
+    Visual marquee: full-bleed single row, scrolls right to left, seamless loop.
+    Hidden from assistive tech (track is aria-hidden); only shown when motion is
+    allowed and JavaScript runs. The caption above stays in the container.
+  -->
+  <div class="partner-marquee" data-partners-marquee data-ix="large" hidden>
+    <div class="partner-marquee__viewport">
+      <div
+        class="partner-marquee__track"
+        data-partners-track
+        aria-hidden="true"
+      >
+        {set.map((t) => {
+          const dim = DIMS[t.id];
+          return (
+            <div class="partner-marquee__tile">
+              {t.src ? (
+                <img
+                  src={t.src}
+                  alt={t.name}
+                  width={dim?.w ?? undefined}
+                  height={dim?.h ?? undefined}
+                  loading="eager"
+                  decoding="async"
+                  class="partner-marquee__logo"
+                />
+              ) : (
+                <span class="partner-marquee__name">{t.name}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+
+  <!--
+    Semantic readable list: one li per visible partner, in data order.
+    Visually hidden (sr-only) when the marquee is active; shown as a static
+    grid in the fallback (reduced motion, S / Short, no JavaScript).
+  -->
+  <ul data-partners-grid class="partner-list" role="list">
+    {set.map((t) => (
+      <li class="partner-list__tile">
+        {t.src ? (
+          <img
+            src={t.src}
+            alt={t.name}
+            width={DIMS[t.id]?.w}
+            height={DIMS[t.id]?.h}
+            loading="eager"
+            decoding="async"
+            class="partner-list__logo"
+          />
+        ) : (
+          <span class="partner-list__name">{t.name}</span>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  /* Section stays on the alt grey tone; height set by its content. */
+  .section[data-section="partners"] {
+    padding-block: 120px; /* XL */
+    overflow-x: clip;
+  }
+  @media (max-width: 1535px) {
+    /* L */
+    .section[data-section="partners"] {
+      padding-block: 96px;
+    }
+  }
+  @media (max-width: 1279px) {
+    /* M */
+    .section[data-section="partners"] {
+      padding-block: 88px;
+    }
+  }
+  @media (max-width: 1023px) {
+    /* T */
+    .section[data-section="partners"] {
+      padding-block: 72px;
+    }
+  }
+  @media (max-width: 767px) {
+    /* S */
+    .section[data-section="partners"] {
+      padding-block: 56px;
+    }
+  }
+
+  /* Caption to marquee gap (Lead → next block). */
+  .partner-marquee {
+    margin-top: 48px; /* XL / L */
+  }
+  @media (max-width: 1279px) {
+    /* M */
+    .partner-marquee {
+      margin-top: 40px;
+    }
+  }
+  @media (max-width: 1023px) {
+    /* T */
+    .partner-marquee {
+      margin-top: 32px;
+    }
+  }
+
+  /* Full-bleed viewport: breaks out of the container, spans the viewport. */
+  .partner-marquee__viewport {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    overflow-x: clip;
+    overflow-y: visible;
+    position: relative;
+  }
+
+  /* One row, seamless loop. Only the track is transformed. */
+  .partner-marquee__track {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 24px; /* XL */
+    will-change: transform;
+  }
+
+  /* Tiles: same size, page fill, 1px line border, square corners. */
+  .partner-marquee__tile {
+    width: 240px; /* XL */
+    height: 120px; /* XL */
+    padding: 20px; /* XL */
+    flex: 0 0 auto;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-page);
+    box-sizing: border-box;
+  }
+  .partner-marquee__tile:hover {
+    border-color: var(--color-accent);
+    transition: border-color 0.15s ease;
+  }
+  @media (max-width: 1535px) {
+    /* L */
+    .partner-marquee__track {
+      gap: 24px;
+    }
+    .partner-marquee__tile {
+      width: 220px;
+      height: 110px;
+      padding: 18px;
+    }
+  }
+  @media (max-width: 1279px) {
+    /* M */
+    .partner-marquee__track {
+      gap: 24px;
+    }
+    .partner-marquee__tile {
+      width: 200px;
+      height: 100px;
+      padding: 16px;
+    }
+  }
+  @media (max-width: 1023px) {
+    /* T */
+    .partner-marquee__track {
+      gap: 16px;
+    }
+    .partner-marquee__tile {
+      width: 168px;
+      height: 84px;
+      padding: 12px;
+    }
+  }
+
+  .partner-marquee__logo {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Name shown as text where there is no approved local logo file. */
+  .partner-marquee__name,
+  .partner-list__name {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-heading);
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  /* Static grid fallback (S / Short / reduced motion / no JavaScript). */
+  .partner-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .partner-list__tile {
+    border: 1px solid var(--color-line);
+    background-color: var(--color-page);
+    height: 88px;
+    box-sizing: border-box;
+  }
+  .partner-list__logo {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    padding: 12px;
+    box-sizing: border-box;
+    display: block;
+  }
+  @media (min-width: 480px) and (max-width: 767px) {
+    .partner-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-height: 639px) {
+    /* Short */
+    .partner-list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>
+
+<script>
+  import { visiblePartners } from "../../data/partners";
+
+  const section = document.querySelector<HTMLElement>(
+    '[data-section="partners"]',
+  );
+  const marquee = section?.querySelector<HTMLElement>(
+    "[data-partners-marquee]",
+  );
+  const viewport = section?.querySelector<HTMLElement>(
+    ".partner-marquee__viewport",
+  );
+  const track = section?.querySelector<HTMLElement>("[data-partners-track]");
+  const grid = section?.querySelector<HTMLElement>("[data-partners-grid]");
+  const run = () => {
+    if (!section || !marquee || !viewport || !track || !grid) return;
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const marqueeMode =
+      !reduce && window.innerWidth >= 768 && window.innerHeight >= 640;
+
+    const SPEED: Record<string, number> = { XL: 70, L: 60, M: 55, T: 45 };
+    const classOf = (w: number) =>
+      w >= 1536 ? "XL" : w >= 1280 ? "L" : w >= 1024 ? "M" : "T";
+
+    if (!marqueeMode) {
+      // Fallback: static grid visible, marquee stays hidden.
+      marquee.hidden = true;
+      return;
+    }
+
+    // Marquee mode: hide the semantic list visually (keep it in the a11y tree),
+    // show the marquee.
+    grid.classList.add("sr-only");
+    marquee.hidden = false;
+
+    const count = visiblePartners.length;
+    let setWidth = 0;
+    let speed = 60;
+    let last = performance.now();
+    let targetSpeed = 0;
+    let currentSpeed = 0;
+    let speedTransitionStart = 0;
+    let speedTransitionFrom = 0;
+    const EASE_MS = 300;
+    let offset = 0;
+    let offScreen = false;
+    let started = false;
+
+    const setTargetSpeed = (s: number) => {
+      speedTransitionFrom = currentSpeed;
+      targetSpeed = s;
+      speedTransitionStart = performance.now();
+    };
+
+    const easeSpeed = (now: number) => {
+      if (speedTransitionStart <= 0) return currentSpeed;
+      const elapsed = now - speedTransitionStart;
+      const t = Math.min(1, elapsed / EASE_MS);
+      const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      currentSpeed =
+        speedTransitionFrom + (targetSpeed - speedTransitionFrom) * ease;
+      if (t >= 1) {
+        speedTransitionStart = 0;
+        currentSpeed = targetSpeed;
+      }
+      return currentSpeed;
+    };
+
+    const measureSetWidth = (): number => {
+      const children = track.children;
+      const first = children[0] as HTMLElement;
+      const last = children[count - 1] as HTMLElement;
+      if (!first || !last) return 0;
+      return (
+        last.getBoundingClientRect().right - first.getBoundingClientRect().left
+      );
+    };
+
+    const buildRepetitions = () => {
+      const vw = window.innerWidth;
+      if (!setWidth) setWidth = measureSetWidth();
+      if (!setWidth) return;
+      // Repeat the set enough times that one set plus the viewport is covered;
+      // at least two sets. Guarantees no empty gap at either edge while looping.
+      const n = Math.max(2, Math.floor(vw / setWidth) + 2);
+      const html = track.innerHTML;
+      let out = "";
+      for (let i = 1; i < n; i++) out += html;
+      track.insertAdjacentHTML("beforeend", out);
+      // Clone sets carry alt="" (the track is aria-hidden too).
+      const images = track.querySelectorAll<HTMLImageElement>("img");
+      images.forEach((img, index) => {
+        if (index >= count) img.alt = "";
+      });
+    };
+
+    const decodeImages = (): Promise<void> => {
+      const images = [...track.querySelectorAll<HTMLImageElement>("img")];
+      const guards = images.map((img) => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        let promise: Promise<void>;
+        if (img.decode) {
+          promise = img.decode().catch(() => {});
+        } else {
+          promise = new Promise<void>((resolve) => {
+            img.addEventListener("load", () => resolve(), { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+          });
+        }
+        return promise.then(() => {
+          if (!img.complete || img.naturalWidth === 0) {
+            // Broken or missing image: never show a broken icon; show the name.
+            const tile = img.closest<HTMLElement>(".partner-marquee__tile");
+            const name = img.getAttribute("alt") || "";
+            if (tile) {
+              tile.innerHTML = "";
+              const span = document.createElement("span");
+              span.className = "partner-marquee__name";
+              span.textContent = name;
+              tile.appendChild(span);
+            }
+          }
+        });
+      });
+      return Promise.all(guards).then(() => {});
+    };
+
+    const viewportRect = () => viewport.getBoundingClientRect();
+
+    const isIntersecting = () => {
+      const r = viewportRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const vw = window.innerWidth || document.documentElement.clientWidth;
+      return r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+    };
+
+    const opacityReady = () =>
+      parseFloat(getComputedStyle(marquee).opacity || "0") >= 0.99;
+
+    // Wait until the marquee block has finished fading in (opacity ~1) and is on
+    // screen, then start the loop. Never moves while still fading in.
+    const waitForStart = (): Promise<void> =>
+      new Promise<void>((resolve) => {
+        const check = () => {
+          const ready =
+            setWidth > 0 &&
+            document.visibilityState !== "hidden" &&
+            isIntersecting() &&
+            opacityReady();
+          if (ready) {
+            resolve();
+            return;
+          }
+          requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      });
+
+    const applyPause = () => {
+      const effective = offScreen || document.hidden === true;
+      if (effective) {
+        setTargetSpeed(0);
+        track.dataset.paused = "true";
+      } else {
+        setTargetSpeed(speed);
+        track.dataset.paused = "false";
+      }
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const sp = easeSpeed(now);
+      if (sp > 0) {
+        offset = (offset + sp * dt) % setWidth;
+        track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+      }
+      requestAnimationFrame(tick);
+    };
+
+    const startLoop = async () => {
+      if (started) return;
+      started = true;
+      // The marquee starts hidden; make it visible and wait until the browser
+      // has laid it out (setWidth > 0) before measuring and cloning.
+      marquee.hidden = false;
+      grid.classList.add("sr-only");
+      await new Promise<void>((resolve) => {
+        const check = () => {
+          setWidth = measureSetWidth();
+          if (setWidth > 0) {
+            resolve();
+            return;
+          }
+          requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      });
+      // Tile size is CSS-fixed, so the set width is known immediately; clone the
+      // set enough times to cover the viewport plus one full set.
+      buildRepetitions();
+      await decodeImages(); // decode every image (all sets) before moving
+      setWidth = measureSetWidth() || setWidth;
+      speed = SPEED[classOf(window.innerWidth)];
+      targetSpeed = speed;
+      currentSpeed = speed;
+      await waitForStart();
+      offset = 0;
+      track.style.transform = "translate3d(0, 0, 0)";
+      last = performance.now();
+      requestAnimationFrame(tick);
+      applyPause();
+    };
+
+    // Pause/resume triggers.
+    const resumeUnlessBlocked = () => {
+      if (!offScreen && document.hidden !== true) {
+        setTargetSpeed(speed);
+        track.dataset.paused = "false";
+      }
+    };
+
+    marquee.addEventListener("pointerenter", () => {
+      setTargetSpeed(0);
+      track.dataset.paused = "true";
+    });
+    marquee.addEventListener("pointerleave", resumeUnlessBlocked);
+    marquee.addEventListener("focusin", () => {
+      setTargetSpeed(0);
+      track.dataset.paused = "true";
+    });
+    marquee.addEventListener("focusout", resumeUnlessBlocked);
+
+    document.addEventListener("visibilitychange", () => {
+      applyPause();
+    });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        offScreen = !entry.isIntersecting;
+        applyPause();
+      },
+      { threshold: 0 },
+    );
+    io.observe(section);
+
+    window.addEventListener("resize", () => {
+      speed = SPEED[classOf(window.innerWidth)];
+      targetSpeed = speed;
+    });
+
+    new ResizeObserver(() => {
+      const next = measureSetWidth();
+      if (next && next !== setWidth) {
+        setWidth = next;
+      }
+    }).observe(viewport);
+
+    startLoop();
+  };
+  run();
+</script>

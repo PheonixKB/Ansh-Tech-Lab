@@ -11,9 +11,9 @@ const { solution, index } = Astro.props;
 ---
 
 <article data-ix="large" class="card relative flex h-full flex-col">
-  <div class="mb-6 flex items-start justify-between gap-4">
+  <div class="mb-6 flex items-baseline gap-4">
+    <p class="product-cell__index text-sm text-faint" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
     <p class="text-sm text-accent-text">{solution.category}</p>
-    <p class="text-sm text-faint" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
   </div>
   <h3 class="mb-3 text-text">
     <a

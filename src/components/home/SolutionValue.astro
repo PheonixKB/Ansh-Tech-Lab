@@ -1,0 +1,32 @@
+---
+// Section 4 of 7: Solution / value. One card per product: the feature (name and
+// category) and the outcome it gives (blurb). Cards come from solutions.ts.
+// Uses the shared CarouselSection component (top-left corner, text on right - mirrored).
+import CarouselSection from './CarouselSection.astro';
+import { solution } from '../../data/home';
+import { solutions } from '../../data/solutions';
+
+const cards = solutions.map((s, i) => ({
+  index: i,
+  number: String(i + 1).padStart(2, '0'),
+  category: s.category,
+  name: s.name,
+  blurb: s.blurb,
+  href: `/solutions/${s.slug}/`,
+}));
+---
+
+<CarouselSection
+  corner="top-left"
+  side="right-column"
+  eyebrow={solution.eyebrow}
+  title={solution.title}
+  lead={solution.lead}
+  linkRow={solution.audiences}
+  cards={cards}
+  sectionId="solution"
+  viewportClass="solution-viewport"
+  stackClass="solution-stack flex flex-col gap-6"
+  textClass="solution-text"
+  variant="solution"
+/>
