@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img">
+  <title>Two audiences connected by a shared platform</title>
+  <desc>Abstract illustration of two groups connected by a network of nodes.</desc>
+  <g fill="none" stroke-linecap="square">
+    <circle cx="270" cy="220" r="90" stroke="#222226" stroke-width="6"/>
+    <circle cx="270" cy="380" r="90" stroke="#222226" stroke-width="6"/>
+    <circle cx="640" cy="220" r="90" stroke="#449CF8" stroke-width="6"/>
+    <circle cx="640" cy="380" r="90" stroke="#449CF8" stroke-width="6"/>
+    <line x1="360" y1="220" x2="550" y2="220" stroke="#6B6B72" stroke-width="6"/>
+    <line x1="360" y1="380" x2="550" y2="380" stroke="#6B6B72" stroke-width="6"/>
+    <line x1="270" y1="310" x2="270" y2="290" stroke="#6B6B72" stroke-width="6"/>
+    <line x1="640" y1="310" x2="640" y2="290" stroke="#6B6B72" stroke-width="6"/>
+    <path d="M220 220 h100 M220 380 h100 M580 220 h100 M580 380 h100" stroke="#449CF8" stroke-width="6"/>
+  </g>
+</svg>

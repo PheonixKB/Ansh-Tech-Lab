@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img">
+  <title>Document examination with a magnifying lens</title>
+  <desc>Abstract illustration of a document being examined with a magnifying glass.</desc>
+  <g fill="none" stroke-linecap="square">
+    <rect x="250" y="110" width="380" height="380" stroke="#222226" stroke-width="4"/>
+    <line x1="250" y1="210" x2="630" y2="210" stroke="#222226" stroke-width="4"/>
+    <line x1="300" y1="290" x2="560" y2="290" stroke="#6B6B72" stroke-width="6"/>
+    <line x1="300" y1="340" x2="520" y2="340" stroke="#6B6B72" stroke-width="6"/>
+    <line x1="300" y1="390" x2="580" y2="390" stroke="#6B6B72" stroke-width="6"/>
+    <line x1="300" y1="440" x2="470" y2="440" stroke="#6B6B72" stroke-width="6"/>
+    <circle cx="565" cy="385" r="120" stroke="#449CF8" stroke-width="14"/>
+    <line x1="655" y1="475" x2="745" y2="565" stroke="#449CF8" stroke-width="24"/>
+    <path d="M505 385 l35 35 l75 -85" stroke="#449CF8" stroke-width="16"/>
+  </g>
+</svg>

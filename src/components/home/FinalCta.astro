@@ -10,17 +10,17 @@ import { cta } from "../../data/home";
   style="min-height: auto"
 >
   <div class="container-site">
-    <div class="bg-band flex flex-col lg:flex-row lg:items-center lg:justify-center lg:gap-12 mb-12 text-center">
+    <div class="bg-band lg:bg-no-repeat lg:bg-top lg:bg-left lg:px-0 flex flex-col lg:flex-row lg:items-center lg:justify-start lg:gap-12 mb-12">
       <div>
-        <p class="eyebrow">{cta.eyebrow}</p>
-        <h2 class="mb-4">{cta.title}</h2>
-        <p class="text-muted">{cta.body}</p>
+        <p class="eyebrow" style="text-align: left;">{cta.eyebrow}</p>
+        <h2 class="mb-4" style="text-align: left;">{cta.title}</h2>
+        <p class="text-muted" style="text-align: left;">{cta.body}</p>
       </div>
-      <div class="flex flex-col lg:flex-row gap-4">
-        <a href={withBase(cta.primary.href)} class="btn btn-primary">
+      <div class="flex flex-col lg:flex-row gap-4 justify-end">
+        <a href={withBase(cta.primary.href)} class="btn btn-primary" style="min-width: 220px; white-space: nowrap;">
           {cta.primary.label}
         </a>
-        <a href={withBase(cta.secondary.href)} class="btn btn-secondary">
+        <a href={withBase(cta.secondary.href)} class="btn btn-secondary" style="min-width: 220px; white-space: nowrap;">
           {cta.secondary.label}
         </a>
       </div>

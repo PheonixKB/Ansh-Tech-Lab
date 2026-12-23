@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img">
+  <title>A four-step workflow</title>
+  <desc>Abstract illustration of a four-stage pipeline connected by arrows.</desc>
+  <g fill="none" stroke-linecap="square">
+    <rect x="70" y="120" width="160" height="160" stroke="#222226" stroke-width="6"/>
+    <rect x="370" y="120" width="160" height="160" stroke="#222226" stroke-width="6"/>
+    <rect x="670" y="120" width="160" height="160" stroke="#449CF8" stroke-width="6"/>
+    <line x1="230" y1="200" x2="370" y2="200" stroke="#6B6B72" stroke-width="10"/>
+    <path d="M340 175 l30 25 l-30 25" stroke="#6B6B72" stroke-width="10"/>
+    <line x1="530" y1="200" x2="670" y2="200" stroke="#6B6B72" stroke-width="10"/>
+    <path d="M640 175 l30 25 l-30 25" stroke="#6B6B72" stroke-width="10"/>
+    <path d="M150 200 h-60 M150 200 v60 M150 200 h60" stroke="#449CF8" stroke-width="10"/>
+    <path d="M450 200 h-60 M450 200 v60 M450 200 h60" stroke="#449CF8" stroke-width="10"/>
+  </g>
+</svg>
