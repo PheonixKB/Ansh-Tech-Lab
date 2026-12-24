@@ -18,5 +18,7 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    // Same CSP rule for scripts: Astro inlines scripts under this size limit.
+    build: { assetsInlineLimit: 0 },
   },
 });

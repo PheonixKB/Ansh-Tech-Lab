@@ -20,6 +20,7 @@
 // static responsive grid; the marquee stays hidden.
 import { visiblePartners } from "../../data/partners";
 import { partners } from "../../data/home";
+import { withBase } from "../../utils/url";
 
 // Intrinsic logo dimensions (px), used for width/height attributes so the
 // browser reserves the right space before the image loads (CLS 0).
@@ -35,7 +36,10 @@ const DIMS: Record<string, { w: number; h: number }> = {
 
 const set = visiblePartners.map((partner) => ({
   id: partner.id,
-  src: partner.logoApproved && partner.logo ? "/partners/" + partner.logo : "",
+  src:
+    partner.logoApproved && partner.logo
+      ? withBase("/partners/" + partner.logo)
+      : "",
   name: partner.name,
 }));
 ---

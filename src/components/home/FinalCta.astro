@@ -6,21 +6,26 @@ import { cta } from "../../data/home";
 <!-- CTA Section -->
 <section
   data-section="cta"
-  class="section py-8 md:py-10 lg:py-12 lg:max-w-[1100px] mx-auto"
-  style="min-height: auto"
+  class="section mx-auto min-h-auto py-8 md:py-10 lg:max-w-[1100px] lg:py-12"
 >
   <div class="container-site">
     <div class="bg-band lg:bg-no-repeat lg:bg-top lg:bg-left lg:px-0 flex flex-col lg:flex-row lg:items-center lg:justify-start lg:gap-12 mb-12">
       <div>
-        <p class="eyebrow" style="text-align: left;">{cta.eyebrow}</p>
-        <h2 class="mb-4" style="text-align: left;">{cta.title}</h2>
-        <p class="text-muted" style="text-align: left;">{cta.body}</p>
+        <p class="eyebrow text-left">{cta.eyebrow}</p>
+        <h2 class="mb-4 text-left">{cta.title}</h2>
+        <p class="text-muted text-left">{cta.body}</p>
       </div>
       <div class="flex flex-col lg:flex-row gap-4 justify-end">
-        <a href={withBase(cta.primary.href)} class="btn btn-primary" style="min-width: 220px; white-space: nowrap;">
+        <a
+          href={withBase(cta.primary.href)}
+          class="btn btn-primary min-w-[220px] whitespace-nowrap"
+        >
           {cta.primary.label}
         </a>
-        <a href={withBase(cta.secondary.href)} class="btn btn-secondary" style="min-width: 220px; white-space: nowrap;">
+        <a
+          href={withBase(cta.secondary.href)}
+          class="btn btn-secondary min-w-[220px] whitespace-nowrap"
+        >
           {cta.secondary.label}
         </a>
       </div>
