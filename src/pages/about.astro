@@ -38,20 +38,19 @@ const principles = [
 ---
 
 <Layout title={title} description={description}>
+  <p data-ix="eyebrow" class="eyebrow ml-4 mt-6 md:ml-6 lg:ml-8">
+    About
+  </p>
   <section
-    class="section screen hero-static"
+    class="section screen hero-static justify-top"
     data-static
-    data-section="about-hero"
-  >
-    <div class="container-site grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+    data-section="about-hero">
+    <div class="grid grid-cols-1 items-start gap-12 lg:grid-cols-2 lg:gap-24 ml-4 md:ml-6 lg:ml-8">
       <div>
-        <p data-ix="eyebrow" class="eyebrow">
-          About
-        </p>
-        <h1 class="mb-6 max-w-5xl">
+        <h1 class="mb-6 max-w-5xl ml-4 md:ml-6 lg:ml-8">
           A specialized technology hub for digital investigation.
         </h1>
-        <p data-ix="lead" class="max-w-2xl text-lg text-muted">
+        <p data-ix="lead" class="max-w-2xl lg:mt-64 text-lg text-muted">
           We develop advanced forensic tools and cyber intelligence platforms
           that bridge the gap between complex digital data and actionable legal
           evidence.
@@ -69,12 +68,12 @@ const principles = [
     </div>
   </section>
 
-  <section class="section screen bg-alt" data-section="about-mission">
-    <div>
-      <p data-ix="eyebrow" class="eyebrow">
-        01
-      </p>
-      <h2 class="mb-4 max-w-3xl">Our mission</h2>
+  <section class="section screen bg-alt justify-top" data-section="about-mission">
+    <p data-ix="eyebrow" class="eyebrow ml-4 md:ml-6 lg:ml-8">
+      01
+    </p>
+    <div class="container-site max-w-3xl ml-4 md:ml-6 lg:ml-8">
+      <h2 class="mb-4 max-w-3xl">Our mission</h2> 
       <p data-ix="lead" class="max-w-3xl text-xl text-muted">
         Building precise, reliable tools for the investigation community. Every
         solution is designed with the investigator's workflow in mind.
@@ -82,22 +81,13 @@ const principles = [
     </div>
   </section>
 
-  <section class="section screen" data-section="about-expertise">
-    <div class="container-site">
-      <p data-ix="eyebrow" class="eyebrow">
-        02
-      </p>
-      <h2 class="mb-12 max-w-3xl">Expertise</h2>
-      <img
-        src={withBase("/about/expertise.svg")}
-        alt="Abstract illustration of three layered panels representing research, analysis and engineering"
-        width="900"
-        height="600"
-        loading="lazy"
-        decoding="async"
-        class="mb-12 h-auto w-full border border-line"
-      />
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+  <section class="section screen justify-top" data-section="about-expertise">
+    <p data-ix="eyebrow" class="eyebrow ml-4 md:ml-6 lg:ml-8">
+      02
+    </p>
+    <h2 class="mb-12 max-w-3xl ml-4 md:ml-6 lg:ml-8">Expertise</h2>
+    <div class="container-site max-w-8xl ml-4 md:ml-6 lg:ml-8 grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <div class="grid grid-cols-1 gap-6 md:grid-rows-3">
         {expertise.map((e) => (
           <div data-ix="large" class="card">
             <h3 class="mb-3 text-2xl">{e.title}</h3>
@@ -105,10 +95,19 @@ const principles = [
           </div>
         ))}
       </div>
+      <img
+        src={withBase("/about/expertise.svg")}
+        alt="Abstract illustration of three layered panels representing research, analysis and engineering"
+        width="900"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        class="h-auto w-full border border-line"
+      />
     </div>
   </section>
 
-  <section class="section screen bg-alt" data-section="about-audiences">
+  <section class="section screen bg-alt justify-top" data-section="about-audiences">
     <div class="container-site grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
       <div>
         <p data-ix="eyebrow" class="eyebrow">
@@ -136,7 +135,7 @@ const principles = [
     </div>
   </section>
 
-  <section class="section screen" data-section="about-how-we-work">
+  <section class="section screen justify-top" data-section="about-how-we-work">
     <div class="container-site">
       <p data-ix="eyebrow" class="eyebrow">
         04

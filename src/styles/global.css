@@ -201,6 +201,9 @@
   .home-page > .section[data-section="social-proof"] {
     justify-content: flex-start;
   }
+  .screen.justify-top {
+    justify-content: flex-start;
+  }
 
   .eyebrow {
     font-size: 0.8125rem;
