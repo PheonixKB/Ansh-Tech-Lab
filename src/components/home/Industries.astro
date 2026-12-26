@@ -1,0 +1,30 @@
+---
+// Audiences served, as dark cards. Product names come from solutions.ts.
+import { industries } from "../../data/home";
+import { solutions } from "../../data/solutions";
+---
+
+<section data-section="industries" class="section">
+  <p data-ix="eyebrow" class="eyebrow">{industries.eyebrow}</p>
+  <div class="container-site">
+    <h2 class="mb-12 text-4xl lg:text-5xl">{industries.title}</h2>
+    <ul class="grid gap-6 md:grid-cols-2" role="list">
+      {
+        industries.items.map((item) => (
+          <li data-ix="large">
+            <div class="industry-card">
+              <h3 class="mb-3 text-2xl text-white">{item.title}</h3>
+              <p class="mb-4">{item.body}</p>
+              <p class="text-sm font-medium">
+                {solutions
+                  .filter((s) => s.audiences.includes(item.audience))
+                  .map((s) => s.name)
+                  .join(" · ")}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

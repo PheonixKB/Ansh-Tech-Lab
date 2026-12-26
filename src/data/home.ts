@@ -17,7 +17,7 @@ export const hero = {
   title: "From complex digital data to actionable legal evidence",
   promise:
     "One framework runs through every solution: collect, correlate, analyze and report.",
-  primary: { label: "Request a Demo", href: "/contact/" },
+  primary: { label: "Request a Demo", href: "/#contact" },
   secondary: { label: "Explore Solutions", href: "/solutions/" },
 };
 
@@ -101,8 +101,26 @@ export const partners = {
 // need facts from the company (design.md section 12, items 5). Add them here once supplied.
 // TODO(content): deployment options, report types, training, support and pricing questions
 // need facts from the company (design.md section 12, items 5). Add them here once supplied.
+// TODO(content): DRAFT pending admin approval. Only the two audiences already named in solutions.ts.
+export const industries = {
+  eyebrow: "06 / Who we build for",
+  title: "Built for the teams that carry the case",
+  items: [
+    {
+      audience: "law-enforcement" as const,
+      title: "Law enforcement",
+      body: "Police, forensic laboratories, government investigators and field units.",
+    },
+    {
+      audience: "corporate-security" as const,
+      title: "Corporate security",
+      body: "Security teams investigating open-source and deep web signals.",
+    },
+  ],
+};
+
 export const faqs = {
-  eyebrow: "06 / Questions",
+  eyebrow: "10 / Questions",
   title: "Questions teams ask before a demo.",
   items: [
     {
@@ -132,6 +150,6 @@ export const cta = {
   eyebrow: "Start a conversation",
   title: "Bring clarity to your next investigation.",
   body: "Talk to our team about your evidence workflow, intelligence needs and the right solution for your organization.",
-  primary: { label: "Request a Demo", href: "/contact/" },
-  secondary: { label: "Or Contact Us", href: "/contact/" },
+  primary: { label: "Request a Demo", href: "/#contact" },
+  secondary: { label: "Or Contact Us", href: "/#contact" },
 };

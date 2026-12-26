@@ -149,7 +149,7 @@ test("contact form fields accept input and can be cleared", async ({
   await expect(clearMessage).toBeHidden();
 });
 
-test("home page follows the eight-section landing structure", async ({
+test("home page is one continuous flow in the agreed order", async ({
   page,
 }) => {
   await page.goto("/");
@@ -163,11 +163,17 @@ test("home page follows the eight-section landing structure", async ({
     "solution",
     "how-it-works",
     "partners",
+    "industries",
+    "about-hero",
+    "about-mission",
+    "about-expertise",
+    "about-how-we-work",
     "faq",
+    "contact-form",
     "cta",
   ]);
   // Eyebrow numbers: proof 01, problem 02, solution 03, how 04,
-  // partners 05, FAQ 06.
+  // partners 05, industries 06, About 07-09, FAQ 10.
   await expect(
     page.locator("[data-section='social-proof'] .eyebrow"),
   ).toContainText("01 /");
@@ -184,7 +190,7 @@ test("home page follows the eight-section landing structure", async ({
     page.locator("[data-section='partners'] .eyebrow"),
   ).toContainText("05 /");
   await expect(page.locator("[data-section='faq'] .eyebrow")).toContainText(
-    "06 /",
+    "10 /",
   );
   // Three steps in "How it works", one problem point per solution, four solution cards
   await expect(

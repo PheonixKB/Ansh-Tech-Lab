@@ -6,8 +6,8 @@ export const site = {
   nav: [
     { label: "Home", href: "/" },
     { label: "Solutions", href: "/solutions/" },
-    { label: "About", href: "/about/" },
-    { label: "Contact", href: "/contact/" },
+    { label: "About", href: "/#about" },
+    { label: "Contact", href: "/#contact" },
   ],
   contact: {
     email: "TBD",

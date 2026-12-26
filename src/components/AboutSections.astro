@@ -1,0 +1,163 @@
+---
+// About content, shared by /about/ and the single-page home flow (embedded).
+import { withBase } from "../utils/url";
+
+interface Props {
+  embedded?: boolean;
+}
+const { embedded = false } = Astro.props;
+const Heading = embedded ? "h2" : "h1";
+
+const expertise = [
+  {
+    title: "White-hat hackers",
+    body: "Ethical security research and vulnerability discovery.",
+  },
+  {
+    title: "Forensic analysts",
+    body: "Digital evidence examination and case construction.",
+  },
+  {
+    title: "Software engineers",
+    body: "Building scalable forensic platforms and automation.",
+  },
+];
+
+const audiences = [
+  {
+    title: "Law Enforcement Agencies",
+    body: "End-to-end evidence collection and analysis pipelines.",
+  },
+  {
+    title: "Corporate Security Teams",
+    body: "Monitoring OSINT and threat intelligence to prevent data breaches.",
+  },
+];
+
+const principles = [
+  "Precision in data. Clarity in evidence.",
+  "No case evidence, personal identifiers or sensitive operational details in shared material.",
+];
+---
+
+  {!embedded && <p data-ix="eyebrow" class="eyebrow ml-4 mt-6 md:ml-6 lg:ml-8">About</p>}
+  <section
+    class="section screen hero-static justify-top"
+    data-static={embedded ? undefined : true}
+    data-section="about-hero"
+    id={embedded ? "about" : undefined}>
+    <div class="grid grid-cols-1 items-start gap-12 lg:grid-cols-2 lg:gap-24 ml-4 md:ml-6 lg:ml-8">
+      <div>
+        <Heading class="mb-6 max-w-5xl ml-4 md:ml-6 lg:ml-8">
+          A specialized technology hub for digital investigation.
+        </Heading>
+        <p data-ix="lead" class="max-w-2xl lg:mt-64 text-lg text-muted">
+          We develop advanced forensic tools and cyber intelligence platforms
+          that bridge the gap between complex digital data and actionable legal
+          evidence.
+        </p>
+      </div>
+      <img
+        src={withBase("/about/mission.svg")}
+        alt="Abstract illustration of a document examined with a magnifying glass"
+        width="900"
+        height="600"
+        loading="eager"
+        decoding="async"
+        class="h-auto w-full border border-line"
+      />
+    </div>
+  </section>
+
+  <section class="section screen bg-alt justify-top" data-section="about-mission">
+    <p data-ix="eyebrow" class="eyebrow ml-4 md:ml-6 lg:ml-8">{embedded ? "07 / About" : "01"}</p>
+    <div class="container-site !w-auto max-w-3xl ml-4 md:ml-6 lg:ml-8">
+      <h2 class="mb-4 max-w-3xl">Our mission</h2> 
+      <p data-ix="lead" class="max-w-3xl text-xl text-muted">
+        Building precise, reliable tools for the investigation community. Every
+        solution is designed with the investigator's workflow in mind.
+      </p>
+    </div>
+  </section>
+
+  <section class="section screen justify-top" data-section="about-expertise">
+    <p data-ix="eyebrow" class="eyebrow ml-4 md:ml-6 lg:ml-8">{embedded ? "08 / About" : "02"}</p>
+    <h2 class="mb-12 max-w-3xl ml-4 md:ml-6 lg:ml-8">Expertise</h2>
+    <div class="container-site !w-auto max-w-8xl ml-4 md:ml-6 lg:ml-8 grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <div class="grid grid-cols-1 gap-6 md:grid-rows-3">
+        {expertise.map((e) => (
+          <div data-ix="large" class="card">
+            <h3 class="mb-3 text-2xl">{e.title}</h3>
+            <p class="text-muted">{e.body}</p>
+          </div>
+        ))}
+      </div>
+      <img
+        src={withBase("/about/expertise.svg")}
+        alt="Abstract illustration of three layered panels representing research, analysis and engineering"
+        width="900"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        class="h-auto w-full border border-line"
+      />
+    </div>
+  </section>
+
+  {!embedded && (
+<section class="section screen bg-alt justify-top" data-section="about-audiences">
+    <div class="container-site grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+      <div>
+        <p data-ix="eyebrow" class="eyebrow">
+          03
+        </p>
+        <h2 class="mb-12 max-w-3xl">Who we serve</h2>
+        <div class="grid grid-cols-1 gap-6">
+          {audiences.map((a) => (
+            <div data-ix="large" class="card">
+              <h3 class="mb-3 text-2xl">{a.title}</h3>
+              <p class="text-muted">{a.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <img
+        src={withBase("/about/audiences.svg")}
+        alt="Abstract illustration of two groups connected by a shared network"
+        width="900"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        class="h-auto w-full border border-line"
+      />
+    </div>
+  </section>
+)}
+
+  <section class="section screen justify-top" data-section="about-how-we-work">
+    <div class="container-site">
+      <p data-ix="eyebrow" class="eyebrow">{embedded ? "09 / About" : "04"}</p>
+      <h2 class="mb-4 max-w-3xl">How we work</h2>
+      <p data-ix="lead" class="mb-4 max-w-3xl text-xl text-text">
+        <strong class="font-medium">Precision in data.</strong> Clarity in
+        evidence. Our principles guide every tool we build and every
+        investigation we support.
+      </p>
+      <img
+        src={withBase("/about/how-we-work.svg")}
+        alt="Abstract illustration of a four-step workflow connected by arrows"
+        width="900"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        class="mb-12 h-auto w-full border border-line"
+      />
+      <ul class="max-w-3xl space-y-3 text-muted">
+        {principles.map((principle) => (
+          <li data-ix="small" class="border-l-2 border-accent pl-4">
+            {principle}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
